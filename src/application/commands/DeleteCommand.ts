@@ -8,11 +8,11 @@ export class DeleteCommand implements Command {
     this.args.count(1);
     const shape = document.find(this.args.at(0));
     document.delete(shape.id);
-    return `${shape.type}#${shape.id} deleted`;
+    return `${shape.kind}#${shape.id} deleted`;
   }
   undoMessage(before: SvgDocument): string {
     const shape = before.find(this.args.at(0));
     const parent = shape.parent!;
-    return `${shape.type}#${shape.id} restored into ${parent.parent ? `${parent.type}#${parent.id}` : 'svg'}`;
+    return `${shape.kind}#${shape.id} restored into ${parent.parent ? `${parent.kind}#${parent.id}` : 'svg'}`;
   }
 }

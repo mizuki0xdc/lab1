@@ -6,12 +6,12 @@ export class ReorderCommand implements Command {
   constructor(private readonly args: CommandArguments, private readonly front: boolean) {}
   undoMessage(before: SvgDocument): string {
     const shape = before.find(this.args.at(0));
-    return `${shape.type}#${shape.id} restored to its previous sibling position`;
+    return `${shape.kind}#${shape.id} restored to its previous sibling position`;
   }
   execute(document: SvgDocument): string {
     this.args.count(1);
     document.reorder(this.args.at(0), this.front);
     const shape = document.find(this.args.at(0));
-    return `${shape.type}#${shape.id} moved to ${this.front ? 'front' : 'back'}`;
+    return `${shape.kind}#${shape.id} moved to ${this.front ? 'front' : 'back'}`;
   }
 }

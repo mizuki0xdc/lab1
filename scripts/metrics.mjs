@@ -1,6 +1,7 @@
 import {execFileSync} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import ts from 'typescript';
+const roles = JSON.parse(await readFile(new URL('./metric-roles.json', import.meta.url), 'utf8'));
 const args=process.argv.slice(2);
 function option(name,fallback) {const index=args.indexOf(name);return index<0?fallback:args[index+1];}
 const from=option('--from','final'),to=option('--to','HEAD'),output=option('--output','docs/metrics');
@@ -32,8 +33,10 @@ function collect(ref) {
   const files=git('ls-tree','-r','--name-only',ref).trim().split('\n')
     .filter(path=>/^(src|plugins)\//.test(path)&&/\.(ts|js|mjs)$/.test(path)&&!path.endsWith('.d.ts')&&!/\.test\.[cm]?[jt]s$/.test(path));
   const rows=files.map(path=>{
-    const text=git('show',ref+':'+path),symbols=[...text.matchAll(/export\s+(?:abstract\s+)?(?:class|interface|function)\s+(\w+)/g)].map(match=>match[1]);
-    return {path,category:category(path),responsibility:symbols.length?'Exports '+symbols.join(', '):'Module entry or assembly',lines:text.trimEnd()?text.trimEnd().split('\n').length:0,complexity:complexity(text,path)};
+    const text=git('show',revision+':'+path);
+    const responsibility=roles[path];
+    if (!responsibility) throw new Error('missing responsibility in scripts/metric-roles.json for ' + path);
+    return {path,category:category(path),responsibility,lines:text.trimEnd()?text.trimEnd().split('\n').length:0,complexity:complexity(text,path)};
   });
   const totals=Object.fromEntries(['kernel','assembly','plugin'].map(group=>[group,{lines:rows.filter(row=>row.category===group).reduce((n,row)=>n+row.lines,0),complexity:rows.filter(row=>row.category===group).reduce((n,row)=>n+row.complexity,0)}]));
   return {ref,revision,files:rows,totals};

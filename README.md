@@ -1,37 +1,56 @@
-# Phase 2 · 成员 A：插件框架与宿主
+# SVG 编辑器 CLI · Phase 2
 
-开发分支：phase2/member-a。基于 GitHub main 的已提交版本 1ba8f9243564bd01e01fda31926e74530febee3a。成员 B 的 stats、box、属性处理器和树标签生产插件待接入，六种旧图形目前由兼容 Provider 注册。
+这个分支集成了命令行编辑器、六种默认图形和四个可选插件包。可选能力包括目录浏览、图形统计、带标题的复合框、属性转发和树标签。
+
+**直接查看效果**　[两节点流程图](docs/evidence/member-b/flowchart-box.svg) · [撤销与重做回放](docs/evidence/member-b/undo-demo.html) · [人工评审记录](doc/member-b-review.md)
 
 ## 启动
 
-需要 Node.js 22+、npm；本轮实际验证为 Node.js 24。
+建议使用 Node.js 22 或更高版本，验收采用 Node.js 24。在仓库根目录执行 `npm ci`，然后选择一种方式启动。
 
-```powershell
-npm ci
-npm run cli
-npm run cli -- --config plugins.config.json
-npm run cli -- --config plugins.disabled.json
+| 操作 | 命令 |
+|---|---|
+| 代码装配 | `npm run cli` |
+| 配置装配 | `npm run cli -- --config plugins.config.json` |
+| 仅启用 Phase 1 能力 | `npm run cli -- --config plugins.disabled.json` |
+| 编译后启动 | `npm run build` 后执行 `node dist/src/main.js` |
+| 编译后配置启动 | `node dist/src/main.js --config dist/plugins.config.json` |
+
+## 观察撤销
+
+在默认 CLI 中逐行输入下面的命令。`save` 会写入当前目录，请在空目录或确认目标文件可写时使用。两次 `set` 之间不要保存，保存会清空历史。
+
+```text
+init
+create box n2 520 100 160 60 "处理数据"
+save baseline.svg
+set n2 fill #f5a623
+set n2 label "处理数据 v2"
+tree n2
+undo
+tree n2
+undo
+tree n2
+redo
+tree n2
+stats
 ```
 
-第一条 CLI 使用代码装配，第二条通过配置加载同一个 dir 插件；第三条禁用新增扩展保留 Phase 1 默认能力。输入 dir 即可查看进程工作目录，不必先 init。普通编辑仍使用 init/read、create/move/set/tree、save。
+第一次撤销恢复标题，第二次恢复蓝色并清除星号。`redo` 重新应用填色。`stats` 统计内部矩形、文本和外层容器，无需额外启用统计规则。
+
+## 复验
 
 ```powershell
 npm run typecheck
 npm test
-npm run test:dir
-npm run build
-node dist/src/main.js
-node dist/src/main.js --config dist/plugins.config.json
+npm run verify:cli
+npm run verify:b
 ```
 
-构建复制插件 package.json 并将入口改为编译后的 .js。dir 插件目录是独立包，命令依赖公开 DirectoryReader 接口，不导入宿主或 Node fs。
+- `npm test` 同时跑工程和插件包测试。仅测某个包可以执行 `npm run test:shapes`、`test:stats`、`test:dir`、`test:box`、`test:star` 对应脚本。
+- `verify:cli` 会构建并比对源码版、编译版两种装配的输出及 SVG。`verify:b` 还会用 Git、tar 核对四组独立接入提交，需保留演示分支历史。见[复验与交接](doc/member-b-review.md)。
+- `npm run demo:undo` 从实际 CLI 重新导出撤销回放。页面本地运行，无需联网。
 
-## 交付与交接
+[第二部分报告与扩展点清单](doc/README.md) · [输入会话](doc/transcript) · [独立审查复核](doc/review-followup.md) · [验收证据](docs/evidence/README.md) · [历史指标](docs/metrics/README.md)
 
-- [成员 A 报告与扩展点清单](doc/README.md)
-- [成员 B 接入指南](doc/member-b-handoff.md)
-- [ADR](doc/adr/001-registration-transactions.md)
-- [历史指标说明](docs/metrics/README.md)
-- scripts/verify-assemblies.mjs：从两个独立演示提交取出代码，固定目录逐字节对比。
-
-原 Phase 1 基线没有 final 标签；本分支不伪造历史标签，也不创建代表全组完成的 p2。最后由小组确认基线、合入 B 的成果后生成 final→p2 指标和正式标签。
+当前范围为 Phase 2 第二部分。小组还需共同确认 Phase 1 的 `final` 基线、汇总其他部分并发布 `p2`。

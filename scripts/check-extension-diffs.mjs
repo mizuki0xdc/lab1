@@ -1,14 +1,7 @@
-import {execFileSync} from 'node:child_process';
-import {mkdir,writeFile} from 'node:fs/promises';
-const git=(...args)=>execFileSync('git',['-c','safe.directory='+process.cwd(),...args],{encoding:'utf8'});
-const base='9b4a358',code='46191ba',config='fbb97f0',folders=['src/application','src/domain','src/extensions','src/infrastructure','src/host'];
-for(const ref of [base,code,config]) for(const folder of folders) if(!git('ls-tree','-d',ref,folder).trim()) throw new Error('Missing path '+ref+':'+folder);
-const changes=ref=>git('diff','--name-only',base,ref).trim().split('\n').filter(Boolean);
-const runtime=paths=>paths.filter(path=>path.startsWith('src/')||path.startsWith('plugins/'));
-const a=changes(code),b=changes(config);
-if(runtime(a).some(path=>path!=='src/main.ts'&&!path.startsWith('plugins/command-dir/'))) throw new Error('Code assembly changed unrelated runtime source');
-if(runtime(b).some(path=>!path.startsWith('plugins/command-dir/'))) throw new Error('Config assembly changed existing runtime source');
-if(!b.includes('plugins.config.json')) throw new Error('Config demo did not change the configuration');
-for(const ref of [code,config]) if(git('diff',base,ref,'--',...folders).trim()) throw new Error('Kernel or host changed');
-const result={base:git('rev-parse',base).trim(),code:git('rev-parse',code).trim(),config:git('rev-parse',config).trim(),verifiedPaths:folders,codeChanges:a,configChanges:b,kernelAndExistingImplementationsUnchanged:true};
-await mkdir('docs/evidence',{recursive:true});await writeFile('docs/evidence/extension-diffs.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
+// Compatibility entry point. Keep historical evidence immutable.
+import { demos, inspectDemo } from './verify-b.mjs';
+
+for (const demo of demos) {
+  const { folder, codeChange, configChange } = inspectDemo(demo);
+  console.log('OK', folder, codeChange.base, codeChange.commit, configChange.commit);
+}

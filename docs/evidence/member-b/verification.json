@@ -1,0 +1,252 @@
+{
+  "current": [
+    {
+      "session": "1",
+      "inputSha256": "c11b0b26869304456b2c927da31fca34ccecc9a7f0d6ef1dd65304514834fe85",
+      "identical": true,
+      "sha256": {
+        "stdout": "65143b2a17b85228c6b895370d57242d23a57213d23686cc017504f8c4f44512",
+        "stderr": "fafb518382996d2465b20b0cc5d08906277464707621725505b4368bf26f1f89",
+        "svg": "7ce8f300aae3599973f3650febaabdc48901160c9b1d5734522c45dfab7868be"
+      }
+    },
+    {
+      "session": "box",
+      "inputSha256": "bc26f1668e95634eee63768b96db1b631403abf9f5ff6c32d8114c328812d6af",
+      "identical": true,
+      "sha256": {
+        "stdout": "06b5f46a51cbee48e944d9a01d520604ffffb53858c06898b2dff1fb0ffad8bd",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "svg": "746e10d9af7eb5c483d98e51dc5a325f40d933c3e9e91f567ef0a33b18cd9b56"
+      }
+    },
+    {
+      "session": "stats-dir",
+      "inputSha256": "d84807c4869cb71b9a518850021369e37cbc958b34e51928e667c99b97a231b8",
+      "identical": true,
+      "sha256": {
+        "stdout": "7be66b94c72576b869cecb4eb595db3d861c3c7365af89a2c52f6f83901dd035",
+        "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "session": "dirty",
+      "inputSha256": "6823076ad635f1c009480f3f535424b3f94fefd7282922c014f9b67837436feb",
+      "identical": true,
+      "sha256": {
+        "stdout": "a849d0036db75a374fa5f2b4aa74592abcbba229dec4554731bc813795085a71",
+        "stderr": "3f7fcf91a6dfdedc8cdcff7aea215bf0de398d945b07b0a72863507aad8a078b",
+        "svg": "968f1cc78aaa07a9ce844d3b473d29a09b143567f55f897c8ad48980616c5340"
+      }
+    }
+  ],
+  "demos": [
+    {
+      "folder": "command-dir",
+      "codeChange": {
+        "base": "9b4a358f9d52d97b99ca1724d9eb2eebf73f1799",
+        "commit": "46191ba7f51f2f51cf5ae2f8484a84963e43925c",
+        "entry": "src/main.ts",
+        "existing": [],
+        "changes": [
+          "A\tdocs/metrics/framework/files.md",
+          "A\tdocs/metrics/framework/metrics.json",
+          "A\tplugins/command-dir/DirCommand.ts",
+          "A\tplugins/command-dir/activate.ts",
+          "A\tplugins/command-dir/index.ts",
+          "A\tplugins/command-dir/package.json",
+          "M\tsrc/main.ts",
+          "A\ttest/dir.test.ts"
+        ],
+        "pluginTree": "0db1b13d0d606ef7c3bd68c4b18d3517e947a0db"
+      },
+      "configChange": {
+        "base": "9b4a358f9d52d97b99ca1724d9eb2eebf73f1799",
+        "commit": "7c542a5e0c236e7cb8a863b8f64f9e1dbd2fabfa",
+        "entry": "plugins.config.json",
+        "existing": [],
+        "changes": [
+          "M\tplugins.config.json",
+          "A\tplugins/command-dir/DirCommand.ts",
+          "A\tplugins/command-dir/activate.ts",
+          "A\tplugins/command-dir/index.ts",
+          "A\tplugins/command-dir/package.json"
+        ],
+        "pluginTree": "0db1b13d0d606ef7c3bd68c4b18d3517e947a0db"
+      },
+      "commands": "dir\nhelp\ninit\ncreate rect r 1 2 3 4\nundo\ndir\nredo\nshow r\n",
+      "result": {
+        "session": "dir",
+        "inputSha256": "467388b2a5e7007dcef140ad682a4c81842a50c6bd225a65dd025a61135df9ab",
+        "identical": true,
+        "sha256": {
+          "stdout": "13cf06d35d62fe6f9e837d191c001857b329ebfb8b228a2db3395de9513556c5",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "folder": "command-stats",
+      "codeChange": {
+        "base": "46191ba7f51f2f51cf5ae2f8484a84963e43925c",
+        "commit": "7c7a27eb6ec96236477f25cf2e885e5304a47a0b",
+        "entry": "src/main.ts",
+        "existing": [
+          "command-dir"
+        ],
+        "changes": [
+          "A\tplugins/command-stats/StatsCommand.test.ts",
+          "A\tplugins/command-stats/StatsCommand.ts",
+          "A\tplugins/command-stats/StatsPlugin.ts",
+          "A\tplugins/command-stats/activate.ts",
+          "A\tplugins/command-stats/index.ts",
+          "A\tplugins/command-stats/package.json",
+          "M\tsrc/main.ts"
+        ],
+        "pluginTree": "5b7c773e9fc9a3a12e2f87e09ff5ee15a3d92ab1"
+      },
+      "configChange": {
+        "base": "7c542a5e0c236e7cb8a863b8f64f9e1dbd2fabfa",
+        "commit": "a70e701b062a0c0ea50053a205ffe532f3e138f9",
+        "entry": "plugins.config.json",
+        "existing": [
+          "command-dir"
+        ],
+        "changes": [
+          "M\tplugins.config.json",
+          "A\tplugins/command-stats/StatsCommand.test.ts",
+          "A\tplugins/command-stats/StatsCommand.ts",
+          "A\tplugins/command-stats/StatsPlugin.ts",
+          "A\tplugins/command-stats/activate.ts",
+          "A\tplugins/command-stats/index.ts",
+          "A\tplugins/command-stats/package.json"
+        ],
+        "pluginTree": "5b7c773e9fc9a3a12e2f87e09ff5ee15a3d92ab1"
+      },
+      "commands": "dir\nhelp\ninit\nstats\ncreate rect r 1 2 3 4\nstats\nundo\nstats\nredo\n",
+      "result": {
+        "session": "stats",
+        "inputSha256": "b0da801cd50a1a59248f30e890d35c0cb85a1ec85b669935023a801243186c4f",
+        "identical": true,
+        "sha256": {
+          "stdout": "75d75fbc264de66bcd968810e6b54fc4f6ad39f70df3178b020fb899cea85e2f",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    },
+    {
+      "folder": "shape-box",
+      "codeChange": {
+        "base": "fa5065eb8f9106dce373175659cee754d8f9cad8",
+        "commit": "a32bd85ade1db835281381d986ded750ff88d602",
+        "entry": "src/main.ts",
+        "existing": [
+          "builtin-shapes",
+          "command-dir",
+          "command-stats"
+        ],
+        "changes": [
+          "A\tplugins/shape-box/Box.ts",
+          "A\tplugins/shape-box/BoxAttribute.ts",
+          "A\tplugins/shape-box/BoxPlugin.ts",
+          "A\tplugins/shape-box/BoxProvider.ts",
+          "A\tplugins/shape-box/BoxTypeLabel.ts",
+          "A\tplugins/shape-box/box.test.ts",
+          "A\tplugins/shape-box/index.ts",
+          "A\tplugins/shape-box/package.json",
+          "M\tsrc/main.ts",
+          "A\ttest/box.test.ts"
+        ],
+        "pluginTree": "9134854005a05d48108feeb2fd6de0817811a48d"
+      },
+      "configChange": {
+        "base": "fa5065eb8f9106dce373175659cee754d8f9cad8",
+        "commit": "66e12970aef21405e688e81dfccb56c5f62610f7",
+        "entry": "plugins.config.json",
+        "existing": [
+          "builtin-shapes",
+          "command-dir",
+          "command-stats"
+        ],
+        "changes": [
+          "M\tplugins.config.json",
+          "A\tplugins/shape-box/Box.ts",
+          "A\tplugins/shape-box/BoxAttribute.ts",
+          "A\tplugins/shape-box/BoxPlugin.ts",
+          "A\tplugins/shape-box/BoxProvider.ts",
+          "A\tplugins/shape-box/BoxTypeLabel.ts",
+          "A\tplugins/shape-box/box.test.ts",
+          "A\tplugins/shape-box/index.ts",
+          "A\tplugins/shape-box/package.json",
+          "A\ttest/box.test.ts"
+        ],
+        "pluginTree": "9134854005a05d48108feeb2fd6de0817811a48d"
+      },
+      "result": {
+        "session": "box",
+        "inputSha256": "bc26f1668e95634eee63768b96db1b631403abf9f5ff6c32d8114c328812d6af",
+        "identical": true,
+        "sha256": {
+          "stdout": "aba187f0f84143536287e4592e64df717d7aac24e15c185700ed143a4056244e",
+          "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "svg": "746e10d9af7eb5c483d98e51dc5a325f40d933c3e9e91f567ef0a33b18cd9b56"
+        }
+      }
+    },
+    {
+      "folder": "tree-modified-star",
+      "codeChange": {
+        "base": "3dcf78397d16e9b2dfefb7e655ad7eb035ed4bb5",
+        "commit": "4c1aef427828b3c66a8978fd6d6087812827796a",
+        "entry": "src/main.ts",
+        "existing": [
+          "builtin-shapes",
+          "command-dir",
+          "command-stats",
+          "shape-box"
+        ],
+        "changes": [
+          "A\tplugins/tree-modified-star/ModifiedStar.ts",
+          "A\tplugins/tree-modified-star/ModifiedStarPlugin.ts",
+          "A\tplugins/tree-modified-star/index.ts",
+          "A\tplugins/tree-modified-star/package.json",
+          "A\tplugins/tree-modified-star/star.test.ts",
+          "M\tsrc/main.ts",
+          "A\ttest/tree-plugins.test.ts"
+        ],
+        "pluginTree": "d437e1005bb74370e4a9ef874b01ae7cd4359dc5"
+      },
+      "configChange": {
+        "base": "3dcf78397d16e9b2dfefb7e655ad7eb035ed4bb5",
+        "commit": "61b62ba056baa42279779653866b15af3a1e333e",
+        "entry": "plugins.config.json",
+        "existing": [
+          "builtin-shapes",
+          "command-dir",
+          "command-stats",
+          "shape-box"
+        ],
+        "changes": [
+          "M\tplugins.config.json",
+          "A\tplugins/tree-modified-star/ModifiedStar.ts",
+          "A\tplugins/tree-modified-star/ModifiedStarPlugin.ts",
+          "A\tplugins/tree-modified-star/index.ts",
+          "A\tplugins/tree-modified-star/package.json",
+          "A\tplugins/tree-modified-star/star.test.ts",
+          "A\ttest/tree-plugins.test.ts"
+        ],
+        "pluginTree": "d437e1005bb74370e4a9ef874b01ae7cd4359dc5"
+      },
+      "result": {
+        "session": "dirty",
+        "inputSha256": "6823076ad635f1c009480f3f535424b3f94fefd7282922c014f9b67837436feb",
+        "identical": true,
+        "sha256": {
+          "stdout": "a849d0036db75a374fa5f2b4aa74592abcbba229dec4554731bc813795085a71",
+          "stderr": "3f7fcf91a6dfdedc8cdcff7aea215bf0de398d945b07b0a72863507aad8a078b",
+          "svg": "968f1cc78aaa07a9ce844d3b473d29a09b143567f55f897c8ad48980616c5340"
+        }
+      }
+    }
+  ]
+}

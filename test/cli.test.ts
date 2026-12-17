@@ -12,6 +12,7 @@ test('actual CLI replays the acceptance script and matches both output streams',
     const fixture = (name: string) => readFile(new URL(`../examples/round2.${name}`, import.meta.url), 'utf8');
     const result = spawnSync(process.execPath, [
       '--import', import.meta.resolve('tsx'), fileURLToPath(new URL('../src/main.ts', import.meta.url)),
+      '--config', fileURLToPath(new URL('../plugins.disabled.json', import.meta.url)),
     ], { cwd: directory, input: await fixture('commands'), encoding: 'utf8', timeout: 15000 });
     assert.ifError(result.error);
     assert.equal(result.status, 0);

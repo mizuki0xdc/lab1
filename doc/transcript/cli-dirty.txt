@@ -1,0 +1,17 @@
+# Saved vs changed content, failed operation and history.
+init
+create g flowchart
+create box n1 120 100 160 60 "开始" in flowchart
+tree
+save first.svg
+tree
+set n1 label "下一步"
+tree
+undo
+tree
+delete n1-label
+tree
+redo
+tree
+read first.svg
+tree

@@ -6,13 +6,21 @@
   "scripts": {
     "cli": "tsx src/main.ts",
     "build": "tsc -p tsconfig.json && node scripts/copy-build.mjs",
-    "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.check.json",
+    "test": "tsx --test test/*.test.ts plugins/*/*.test.ts",
+    "test:stats": "node --import tsx --test plugins/command-stats/StatsCommand.test.ts",
+    "test:shapes": "node --import tsx --test plugins/builtin-shapes/providers.test.ts",
+    "test:box": "node --import tsx --test plugins/shape-box/box.test.ts",
+    "test:star": "node --import tsx --test plugins/tree-modified-star/star.test.ts",
+    "verify:cli": "npm run build && node scripts/replay.mjs",
+    "verify:b": "npm run build && node scripts/verify-b.mjs",
+    "demo:undo": "npm run build && node scripts/undo-demo.mjs",
     "metrics": "node scripts/metrics.mjs",
     "test:dir": "npm --prefix plugins/command-dir test"
   },
   "dependencies": {
-    "fast-xml-parser": "^5.0.0"
+    "fast-xml-parser": "^5.0.0",
+    "import-meta-resolve": "^4.2.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

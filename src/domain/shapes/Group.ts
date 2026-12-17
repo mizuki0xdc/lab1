@@ -22,14 +22,14 @@ export class Group extends Shape {
     }
     shape.parent?.remove(shape);
     this.items.splice(index, 0, shape);
-    shape.attachTo(this);
+    Group.setParent(shape, this);
   }
   override remove(shape: Shape): void {
     this.assertChildRemoval(shape);
     const index = this.items.indexOf(shape);
     if (index < 0) throw new EditorError(`no such child: ${shape.id}`);
     this.items.splice(index, 1);
-    shape.attachTo(null);
+    Group.setParent(shape, null);
   }
   override clone(): Group {
     const copy = new Group(this.id);

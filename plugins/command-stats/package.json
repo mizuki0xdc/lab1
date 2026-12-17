@@ -1,0 +1,7 @@
+{
+  "name": "@svgframe/plugin-command-stats",
+  "type": "module",
+  "main": "./activate.ts",
+  "contributes": { "commands": ["stats"] },
+  "scripts": { "test": "node --import tsx --test StatsCommand.test.ts" }
+}

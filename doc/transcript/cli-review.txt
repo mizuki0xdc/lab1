@@ -1,0 +1,87 @@
+help
+init 400 300
+create rect r 1 2 3 4 red
+create circle c 1 2 3
+create ellipse e 1 2 3 4
+create line l 1 2 3 4 black
+create text t 1 2 "hello"
+create g scene
+create rect r2 0 0 2 2 in scene
+create text t2 5 6 "a b" in scene
+tree
+tree scene
+show r
+show scene
+show t
+set r x 5
+set t text "new"
+set scene fill blue
+set r data-kind x
+move r 1 2
+move scene 1 2
+scale scene 2
+undo
+redo
+undo
+group grp r c t
+tree grp
+ungroup grp
+addto scene r2
+front r2
+back r2
+create g target
+group gx scene target
+addto target scene
+group bad target scene
+create g node in scene
+create text label 1 2 "nested" in node
+ungroup node
+ungroup node
+front node
+back node
+delete r2
+undo
+redo
+undo
+set r width -1
+set r width 0
+set r width 3
+create rect r 0 0 1 1
+create unknown x 0 0 1 1
+create box b 0 0 1 1 "t"
+move missing 1 1
+show missing
+delete missing
+move r 1
+scale r 0
+scale r -1
+scale r 1 2
+set r fill
+set r fill red extra
+group grp2 r
+group grp3 r r
+group grp4 scene r
+tree
+save replay.svg
+undo
+redo
+read other.svg
+tree
+read missing.svg
+undo
+save missing/dir/out.svg
+canvas
+canvas 0 10
+canvas 500 400
+canvas 500
+undo
+redo
+init 100 100
+undo
+delete x
+create text empty 0 0 ""
+show empty
+set empty text ""
+undo
+redo
+help

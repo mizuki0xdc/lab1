@@ -58,9 +58,9 @@ export class SvgCodec {
           warnings.push('warning: assigned id ' + id + ' to unnamed <' + tag + '>');
         }
         const entries = node[tag] as XmlNode[];
-        const children = build(entries.filter(entry => this.tag(entry)));
+        const elements = entries.filter(entry => this.tag(entry));
         const text = entries.map(entry => String(entry['#text'] ?? '')).join('');
-        result.push(this.factory.read({id, tag, attributes, text}, children));
+        result.push(this.factory.read({id, tag, attributes, text}, elements.length ? () => build(elements) : []));
       }
       return result;
     };

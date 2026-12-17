@@ -1,0 +1,16 @@
+# Run in a fixed directory containing folder/, .hidden and file.txt.
+dir
+help
+init
+stats
+create g root
+create text first 10 20 "first" in root
+create box b 30 40 160 60 "节点" in root
+create circle c 10 20 30
+stats
+undo
+dir
+stats
+redo
+stats
+tree

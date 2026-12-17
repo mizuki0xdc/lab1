@@ -1,8 +1,12 @@
 import {Group,EditorError} from '../../src/public.js';
 import type {Shape} from '../../src/public.js';
-/** Test double for B's future composite provider; no production box is implemented. */
+/** A shape with its own terminology for creation and attribute feedback. */
 export class ProbeGroup extends Group {
   override get kind():string {return 'probe';}
+  override creationSummary(parent?:string):string {return `probe created inside ${parent}`;}
+  override attributeSummary(key:string,value:string|undefined,restoring:boolean):string {
+    return `${restoring ? 'restored' : 'changed'} probe ${key} to ${value ?? 'none'}`;
+  }
   override getSerializationAttributes():Readonly<Record<string,string>> {return {...this.getAttributes(),'data-kind':'probe'};}
   override assertChildRemoval(child:Shape):void {if(child.id===this.id+'-part') throw new EditorError('required child cannot be removed');}
   override assertUngroup():void {throw new EditorError('cannot ungroup composite shape: '+this.id);}

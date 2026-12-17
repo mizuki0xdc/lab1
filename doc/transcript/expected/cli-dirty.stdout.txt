@@ -1,0 +1,43 @@
+canvas 800x600 created
+g#flowchart created
+box#n1 created (g#n1 + rect#n1-rect + text#n1-label) in g#flowchart
+svg (800x600) *
+└── g#flowchart *
+    └── g#n1 (box) *
+        ├── rect#n1-rect  x=120 y=100 w=160 h=60 fill=#4a90d9 *
+        └── text#n1-label  (140,135) "开始" *
+saved to first.svg (4 elements)
+svg (800x600)
+└── g#flowchart
+    └── g#n1 (box)
+        ├── rect#n1-rect  x=120 y=100 w=160 h=60 fill=#4a90d9
+        └── text#n1-label  (140,135) "开始"
+box#n1 label updated: "下一步"
+svg (800x600) *
+└── g#flowchart *
+    └── g#n1 (box) *
+        ├── rect#n1-rect  x=120 y=100 w=160 h=60 fill=#4a90d9
+        └── text#n1-label  (140,135) "下一步" *
+box#n1 label restored: "开始"
+svg (800x600)
+└── g#flowchart
+    └── g#n1 (box)
+        ├── rect#n1-rect  x=120 y=100 w=160 h=60 fill=#4a90d9
+        └── text#n1-label  (140,135) "开始"
+svg (800x600)
+└── g#flowchart
+    └── g#n1 (box)
+        ├── rect#n1-rect  x=120 y=100 w=160 h=60 fill=#4a90d9
+        └── text#n1-label  (140,135) "开始"
+box#n1 label updated: "下一步"
+svg (800x600) *
+└── g#flowchart *
+    └── g#n1 (box) *
+        ├── rect#n1-rect  x=120 y=100 w=160 h=60 fill=#4a90d9
+        └── text#n1-label  (140,135) "下一步" *
+read first.svg (4 elements)
+svg (800x600)
+└── g#flowchart
+    └── g#n1 (box)
+        ├── rect#n1-rect  x=120 y=100 w=160 h=60 fill=#4a90d9
+        └── text#n1-label  (140,135) "开始"

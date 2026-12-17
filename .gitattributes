@@ -1,0 +1,4 @@
+doc/transcript/** text eol=lf
+docs/evidence/member-b/** text eol=lf
+docs/metrics/** text eol=lf
+scripts/undo-template.html text eol=lf

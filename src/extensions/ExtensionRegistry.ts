@@ -4,9 +4,20 @@ import type { ShapeProvider } from './ShapeProvider.js';
 import type { Command } from './Command.js';
 import type { AttributeHandler } from './AttributeHandler.js';
 import type { TreeDecorator, EditorEvent, TreeContext } from './TreeDecorator.js';
-import type { Plugin, PluginContext, PluginManifest } from './Plugin.js';
+import type { Contributions, Plugin, PluginContext, PluginManifest } from './Plugin.js';
 import type { DirectoryReader } from './DirectoryReader.js';
 import type { Shape } from '../domain/shapes/Shape.js';
+
+function matchesManifest(declared: Contributions, actual: Required<Contributions>): boolean {
+  if (!declared || typeof declared !== 'object' || Array.isArray(declared)) return false;
+  if (Object.keys(declared).some(key => !Object.hasOwn(actual, key))) return false;
+  return Object.entries(actual).every(([category, registered]) => {
+    const names = Object.hasOwn(declared, category) ? declared[category as keyof Contributions] : [];
+    if (!Array.isArray(names) || names.length !== registered.length) return false;
+    const unique = new Set(names);
+    return unique.size === names.length && registered.every(name => unique.has(name));
+  });
+}
 
 export class ExtensionRegistry {
   private readonly shapes = new Map<string, ShapeProvider>();
@@ -24,7 +35,7 @@ export class ExtensionRegistry {
     let open = true;
     const add = <T>(category: string, base: Map<string, T>, staged: Map<string, T>, name: string, value: T): void => {
       if (!open) throw new EditorError('plugin registration is closed');
-      if (!name || /[\s\x00-\x1f]/.test(name)) throw new EditorError('invalid registration name');
+      if (typeof name !== 'string' || !name || /[\s\x00-\x1f]/.test(name)) throw new EditorError('invalid registration name');
       if (base.has(name) || staged.has(name)) throw new EditorError(`duplicate registration: ${category}/${name}`);
       staged.set(name, value);
     };
@@ -33,36 +44,34 @@ export class ExtensionRegistry {
       get directory() { if (!directory) throw new EditorError('directory service unavailable'); return directory; },
       createShape: (type,id,args)=>this.createShape(type,id,args),
       registerShape: (name, value) => {
-        if (value.type !== name || typeof value.create !== 'function' || typeof value.read !== 'function' || (value.syntax!==undefined && typeof value.syntax!=='string')) throw new EditorError('invalid shape provider');
+        if (value.type !== name || typeof value.create !== 'function' || typeof value.read !== 'function' ||
+          (value.validateContent !== undefined && typeof value.validateContent !== 'function') ||
+          (value.syntax !== undefined && typeof value.syntax !== 'string')) throw new EditorError('invalid shape provider');
         add('shapes', this.shapes, shapes, name, value);
       },
       registerCommand: (name, value) => {
-        if (value.name !== name || !value.syntax || typeof value.execute !== 'function' ||
+        if (value.name !== name || typeof value.syntax !== 'string' || !value.syntax.trim() || typeof value.execute !== 'function' ||
           !['query','edit','document','history'].includes(value.mode) || typeof value.requiresDocument !== 'boolean') throw new EditorError('invalid command contract');
         add('commands', this.commands, commands, name, value);
       },
       registerAttribute: (name, value) => {
-        if (typeof value.handles !== 'function' || typeof value.apply !== 'function') throw new EditorError('invalid attribute handler');
+        if (typeof value.handles !== 'function' || typeof value.apply !== 'function' ||
+          (value.read !== undefined && typeof value.read !== 'function')) throw new EditorError('invalid attribute handler');
         add('attributes', this.attributes, attributes, name, value);
       },
       registerDecorator: (name, value) => {
-        if (typeof value.decorate !== 'function') throw new EditorError('invalid tree decorator');
+        if (typeof value.decorate !== 'function' || (value.onEvent !== undefined && typeof value.onEvent !== 'function')) throw new EditorError('invalid tree decorator');
         add('decorators', this.decorators, decorators, name, value);
       },
     };
     try {
-      if (!manifest.name || !plugin || typeof plugin.activate !== 'function') throw new EditorError('invalid plugin contract');
+      if (typeof manifest?.name !== 'string' || !manifest.name.trim() ||
+          !plugin || typeof plugin.activate !== 'function') throw new EditorError('invalid plugin contract');
       await plugin.activate(context, options);
       open = false;
       const actual = { shapes: [...shapes.keys()], commands: [...commands.keys()], decorators: [...decorators.keys()], attributes: [...attributes.keys()] };
-      const declared = manifest.contributes ?? {};
-      const valid = Object.keys(actual).every(key => {
-        const category = key as keyof typeof actual;
-        const names = declared[category] ?? [];
-        return Array.isArray(names) && names.every(name => typeof name === 'string') &&
-          new Set(names).size === names.length && names.length === actual[category].length && [...names].sort().join('\0') === actual[category].sort().join('\0');
-      }) && Object.keys(declared).every(key => key in actual);
-      if (!valid) throw new EditorError(`plugin manifest mismatch: ${manifest.name} (declared: ${JSON.stringify(declared)}, registered: ${JSON.stringify(actual)})`);
+      const { contributes: declared = {} } = manifest;
+      if (!matchesManifest(declared, actual)) throw new EditorError(`plugin manifest mismatch: ${manifest.name} (declared: ${JSON.stringify(declared)}, registered: ${JSON.stringify(actual)})`);
       for (const [name,value] of shapes) this.shapes.set(name,value);
       for (const [name,value] of commands) this.commands.set(name,value);
       for (const [name,value] of attributes) this.attributes.set(name,value);
@@ -71,7 +80,8 @@ export class ExtensionRegistry {
     } catch (error) {
       open = false;
       const reason = error instanceof Error ? error.message : String(error);
-      this.report('error: ' + (/^(duplicate registration:|plugin manifest mismatch:)/.test(reason) ? reason : `plugin failed to activate: ${manifest.name} (${reason})`).replace(/[\r\n]+/g, ' '));
+      const name = typeof manifest?.name === 'string' && manifest.name.trim() || '(unknown)';
+      this.report('error: ' + (/^(duplicate registration:|plugin manifest mismatch:)/.test(reason) ? reason : `plugin failed to activate: ${name} (${reason})`).replace(/[\r\n]+/g, ' '));
       return false;
     }
   }
@@ -93,6 +103,7 @@ export class ExtensionRegistry {
     if(!provider) throw new EditorError(`unknown shape type: ${type} (is the plugin loaded?)`);
     const shape=provider.create(id,args);
     if(shape.id!==id) throw new EditorError('shape provider changed the requested id');
+    if (shape.kind !== type) throw new EditorError('shape provider changed the requested kind');
     shape.validate();return shape;
   }
   attributeValue(document: SvgDocument, id: string, attr: string): string | undefined {
@@ -104,13 +115,17 @@ export class ExtensionRegistry {
   private shapeKey(shape:Shape):string {
     return JSON.stringify([shape.id,shape.kind,shape.getSerializationAttributes(),shape.textContent,shape.children.map(child=>this.shapeKey(child))]);
   }
-  decorate(shapeId: string | undefined, context: TreeContext): string {
-    return [...this.decorators.entries()].map(([name, decorator]) => {
+  prepareTree(context: TreeContext): (shapeId: string | undefined) => string {
+    // One isolated view per extension per render. A lookup per row replaces a full tree scan.
+    const views = [...this.decorators.entries()].map(([name, decorator]) => {
+      const document = context.document.clone();
+      const nodes = new Map(document.all().map(shape => [shape.id, shape]));
+      const view: TreeContext = { document, savedDocument: context.savedDocument?.clone() };
+      return { name, decorator, nodes, view };
+    });
+    return shapeId => views.map(({ name, decorator, nodes, view }) => {
       try {
-        const copy = context.document.clone();
-        const token = decorator.decorate(shapeId === undefined ? undefined : copy.find(shapeId), {
-          document: copy, savedDocument: context.savedDocument?.clone(),
-        });
+        const token = decorator.decorate(shapeId === undefined ? undefined : nodes.get(shapeId), view);
         if (typeof token !== 'string' || /[\r\n]/.test(token)) throw new Error('expected a single-line string');
         return token;
       } catch (error) { throw new EditorError(`tree decorator failed: ${name} (${error instanceof Error ? error.message : String(error)})`); }

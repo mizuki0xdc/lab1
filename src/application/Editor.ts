@@ -17,7 +17,8 @@ export class Editor implements ExecutionContext {
   private readonly formatter: TreeFormatter;
   private savedDocument: SvgDocument | undefined;
   private activeMode: PluginCommand['mode'] | undefined;
-  private pendingEvents:EditorEvent[]=[];
+  private pendingEvents: EditorEvent[] = [];
+  private pendingSave?: { path: string; document: SvgDocument };
   private editCount=0;
   private readonly usage: readonly string[];
   constructor(private readonly store: DocumentStore, private readonly factory: ShapeFactory, usage: readonly string[] = []) {
@@ -31,20 +32,28 @@ export class Editor implements ExecutionContext {
     if (!handler) throw new EditorError(`unknown command: ${name}`);
     if (this.activeMode) throw new EditorError('concurrent or recursive command execution is not supported');
     if (handler.requiresDocument) this.session.document();
-    const transactional=handler.mode==='edit' || handler.mode==='history';
-    const before=transactional ? this.session.document() : undefined;
-    const checkpoint=this.history.checkpoint();
+    // Document operations replace the session's version. Edits and resizing use drafts.
+    const session = this.session.checkpoint();
+    const saved = this.savedDocument;
+    const history = handler.mode === 'query' ? undefined : this.history.checkpoint();
     this.activeMode = handler.mode;
     this.pendingEvents=[];this.editCount=0;
     try {
       const result = await handler.execute(tokens.slice(1), this);
       if (typeof result !== 'string') throw new EditorError('command must return a string');
+      if (this.pendingSave) await this.store.write(this.pendingSave.path, this.pendingSave.document);
       for(const event of this.pendingEvents) this.factory.registry.notify(event);
       return result;
     } catch(error) {
-      if(before) {this.session.restore(before);this.history.rollback(checkpoint);}
+      this.session.rollback(session);
+      this.savedDocument = saved;
+      if (history) this.history.rollback(history);
       throw error instanceof EditorError ? error : new EditorError(`plugin command failed: ${name} (${error instanceof Error ? error.message : String(error)})`);
-    } finally { this.activeMode = undefined;this.pendingEvents=[]; }
+    } finally {
+      this.activeMode = undefined;
+      this.pendingEvents = [];
+      this.pendingSave = undefined;
+    }
   }
   document(): SvgDocument { return this.session.document().clone(); }
   private requireMode(mode: PluginCommand['mode']): void {
@@ -69,10 +78,19 @@ export class Editor implements ExecutionContext {
     this.history.afterDocumentCommand(); this.notify('init');
     return `canvas ${document.width}x${document.height} created`;
   }
+  private sameDestination(left: string, right: string): boolean | Promise<boolean> {
+    return left === right || (this.store.sameDestination?.(left, right) ?? false);
+  }
   async read(values: readonly string[]): Promise<string> {
     this.requireMode('document');
     const args = new CommandArguments(values); args.count(1);
-    const path = args.at(0), { document, warnings } = await this.store.read(path);
+    const path = args.at(0);
+    const transaction = this.pendingEvents;
+    const staged = this.pendingSave;
+    const { document, warnings } = staged && await this.sameDestination(staged.path, path)
+      ? { document: staged.document.clone(), warnings: [] }
+      : await this.store.read(path);
+    if (transaction !== this.pendingEvents) throw new EditorError('document command has ended');
     document.validate();
     this.session.replace(document, path); this.savedDocument = document.clone();
     this.history.afterDocumentCommand(); this.notify('read');
@@ -83,17 +101,27 @@ export class Editor implements ExecutionContext {
     const args = new CommandArguments(values); args.count(0,1);
     const document = this.session.document(), path = values[0] ?? this.session.path;
     if (!path) throw new EditorError('no file path. use save <file.svg>');
-    await this.store.write(path, document);
-    this.session.savedTo(path); this.savedDocument = document.clone();
+    // FileDocumentStore can atomically replace one file. Do not publish it before the command succeeds.
+    const staged = this.pendingSave;
+    if (staged && !(await this.sameDestination(staged.path, path))) {
+      throw new EditorError('a document command can save only one destination');
+    }
+    if (staged !== this.pendingSave) throw new EditorError('staged save changed or command ended');
+    this.savedDocument = document.clone();
+    this.pendingSave = { path: staged?.path ?? path, document: this.savedDocument };
+    this.session.savedTo(path);
     this.history.afterDocumentCommand(); this.notify('save');
     return `saved to ${path} (${document.all().length} elements)`;
   }
   canvas(values: readonly string[]): string {
-    const document = this.session.document(), args = new CommandArguments(values);
+    let document = this.session.document();
+    const args = new CommandArguments(values);
     args.count(0,2);
     if (values.length) {
       this.requireMode('document'); args.count(2);
+      document = document.clone();
       document.resize(args.number(0), args.number(1));
+      this.session.restore(document);
       this.history.afterDocumentCommand(); this.notify('canvas');
     }
     return `canvas ${document.width}x${document.height}`;

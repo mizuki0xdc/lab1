@@ -1,4 +1,4 @@
-import { EditorError } from '../EditorError.js';
+import { EditorError } from '../../src/public.js';
 import { GeometricShape } from './GeometricShape.js';
 
 export class Text extends GeometricShape {

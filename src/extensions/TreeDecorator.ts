@@ -5,6 +5,11 @@ export interface EditorEvent {
   readonly document: SvgDocument;
   readonly savedDocument?: SvgDocument;
 }
+/**
+ * All rows in a single render share this decorator's view. Other decorators and later
+ * renders get separate snapshots. Treat the documents and row shapes as read-only:
+ * writes are not blocked at runtime and can affect this decorator's subsequent rows.
+ */
 export interface TreeContext {
   readonly document: SvgDocument;
   readonly savedDocument?: SvgDocument;

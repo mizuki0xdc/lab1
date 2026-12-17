@@ -1,34 +1,27 @@
-# Lab1 Phase 2：成员 A 实现与验收报告
+# Lab1 Phase 2　SVG CLI 插件式重构报告
 
-日期：2026-12-15。仓库：[mizuki0xdc/lab1](https://github.com/mizuki0xdc/lab1)，分支 phase2/member-a。
+2026-12-16 · [小组仓库](https://github.com/mizuki0xdc/lab1) · 分支 `phase2/member-b`
 
-## 1. 范围与实际状态
+本报告覆盖第二部分。Phase 1 基线记录在 [phase1-baseline.json](../phase1-baseline.json)，当前核对的是提交 `1ba8f92`。离线仓库没有 `final` 和 `p2` 标签。最终版本、教师权限和其他部分由小组统一处理。
 
-完成成员 A 的稳定框架、四接口与注册事务、原有命令注册、配置加载器、dir 插件/适配器、历史指标脚本、兼容性测试和交接说明。六种旧图形通过宿主兼容 Provider 注册；成员 B 仍需迁移为自己负责的提供器并实现 stats、box、fill/label、modified-star 与 (box)。
+## 1. 变化点与职责
 
-没有把测试替身当成生产插件；test/fixtures/ProbeGroup.ts 只用于证明公开接口可支持复合图形，不算 box 实现。全组 VS Code/dsh 部分及 p2 发布不在本次完成声明中。
+编辑器需要稳定地管理文档、历史和命令执行。新增一种图形、一条命令、一种属性语义或一项显示标记时，变化可以限制在插件包与装配入口。以流程图为例，`box` 拥有矩形和文本部件，普通 `group`、`move`、`stats` 只使用公开树结构。只有插件需要了解部件 id 和属性转发规则。
 
-远程基线经 fetch 核实为 1ba8f92，本地原有未提交报告和 preview.svg 保留在原工作区。当前分支在独立工作区开发。远程没有 final 标签，因此基线以 phase1-baseline.json 的真实哈希记录，未补打历史标签。
+| 范围 | 职责和依赖 |
+|---|---|
+| `src/domain` | `Shape`、`Group` 和 `SvgDocument` 提供统一的树操作、克隆、校验和受保护的子部件移除入口 |
+| `src/extensions`、`src/public.ts` | 定义公开契约。注册表按扩展类别暂存、校验和分发，无具体插件导入 |
+| `src/application` | 会话、快照、命令执行、工厂委托与树排版。原有编辑命令通过宿主注册 |
+| `src/host`、`src/main.ts` | 宿主创建基础能力，选择插件并传入服务。配置加载器只负责解析和装入 |
+| `src/infrastructure` | 文件读写、SVG 编解码、目录适配器 |
+| `plugins` | 内置图形和可选插件。外部依赖限于公开的 `src/public.ts`，包之间通过上下文协作 |
 
-## 2. 扩展点清单
-
-| 接口及职责 | 内核调用位置 | 已有实现/验证替身 | 禁用或缺省行为 | 违约处理 |
-|---|---|---|---|---|
-| extensions/ShapeProvider.ts：创建与读回图形，可提供 syntax | application/ShapeFactory.create/read；infrastructure/SvgCodec.decode | host/BuiltinShapeProvider，兼容六种图形；ProbeGroup 测试 Provider | 未注册 create 类型报 unknown shape type；无 data-kind 提供器时回退 SVG 标签，g 忽略未知标记 | 注册时校验 type/create/read；返回 ID 不一致拒绝；validate 或全子树 ID 失败拒绝事务/读入 |
-| extensions/Command.ts：命令元数据与执行 | application/Editor.execute/help | host/BuiltinCommand、plugins/command-dir/DirCommand | 未注册报 unknown command；无扩展时保留原命令；帮助按注册生成 | 检查名称、模式、参数元数据与 execute；非字符串结果报错；编辑命令异常恢复文档/历史 |
-| extensions/TreeDecorator.ts：节点/根行标签与成功事件 | application/TreeFormatter.tree/children → ExtensionRegistry.decorate；Editor.notify | extensions.test.ts 的双标签与事件替身；生产标签由 B 实现 | 无装饰器时原 tree 输出逐字节不变 | decorate 抛错或多行/非字符串拒绝 tree；事件观察器异常报告 event failed，不撤回已成功编辑 |
-| extensions/AttributeHandler.ts：属性领域语义 | host/BuiltinCommandsPlugin → SetCommand → ExtensionRegistry.applyAttribute | extensions.test.ts 的 label/部分失败/冲突替身；生产 box 处理器由 B 实现 | 无匹配走 Phase 1 白名单，未知属性报错 | handles 必须纯查询 boolean；多命中拒绝；apply 失败丢弃副本，redo 不变，不走默认回退 |
-
-接口定义在 src/extensions，插件稳定入口为 src/public.ts。ExtensionRegistry 只依赖公开领域和接口，不导入具体插件。插件的实现采用类/实例，测试替身可在独立测试中提供最小上下文。
-
-## 3. 模块与依赖
-
-保留原路径降低迁移成本：src/domain 是公开领域，src/application 是用例与事务，src/extensions 是公开扩展契约，src/host 为组合根/加载器，src/infrastructure 为 Node/XML 适配，plugins/ 为独立功能包。src/application/commands 中原命令实现按内置插件实现分类；旧叶子类暂保留原路径由宿主适配，B 后续负责迁移。Group 是通用公开结构容器，用于文档树和复合类型。
-
-### 重构前
+### Phase 1 的依赖
 
 ```plantuml
 @startuml
+left to right direction
 [main] --> [Editor]
 [Editor] --> [Concrete edit commands]
 [Editor] --> [History]
@@ -38,105 +31,125 @@
 @enduml
 ```
 
-### 重构后
+### Phase 2 的依赖
 
 ```plantuml
 @startuml
-[main / code assembly] --> [createHost]
-[main / config assembly] --> [PluginLoader]
-[PluginLoader] --> [ExtensionRegistry]
-[createHost] --> [CompatibilityShapesPlugin]
-[createHost] --> [BuiltinCommandsPlugin]
-[CompatibilityShapesPlugin] --> [ShapeProvider]
-[BuiltinCommandsPlugin] --> [Command]
-[DirPlugin] --> [Command]
-[DirPlugin] --> [DirectoryReader]
+left to right direction
+package "Host" {
+  [main] --> [createHost]
+  [main] --> [PluginLoader]
+  [main] --> [Optional plugin instances] : code
+  [PluginLoader] --> [Optional plugin instances] : config
+  [createHost] --> [BuiltinShapesPlugin]
+  [createHost] --> [BuiltinCommandsPlugin]
+}
+package "CLI core" {
+  [Editor] --> [ExtensionRegistry]
+  [ShapeFactory] --> [ExtensionRegistry]
+  [TreeFormatter] --> [ExtensionRegistry]
+  [SetCommand] ..> [ExtensionRegistry] : applyAttribute / attributeValue via injected functions
+  [ExtensionRegistry] --> [Public contracts]
+  [Editor] --> [History]
+  [History] --> [SvgDocument]
+  [SvgDocument] --> [Group]
+}
+[main] --> [ExtensionRegistry] : activate
+[PluginLoader] --> [ExtensionRegistry] : activate
+[createHost] --> [ExtensionRegistry] : activate
+[Optional plugin instances] --> [Public contracts]
+[BuiltinShapesPlugin] --> [Public contracts]
+[BuiltinCommandsPlugin] --> [SetCommand] : inject functions
+[BuiltinCommandsPlugin] --> [ExtensionRegistry]
+[Box] --|> [Group]
+[Group] --|> [Shape]
+[SvgCodec] --> [ShapeFactory]
+[BoxProvider] --> [PluginContext] : createShape
+[ModifiedStar] ..|> [TreeDecorator]
+[BoxTypeLabel] ..|> [TreeDecorator]
+[StatsCommand] ..|> [Command]
+[DirCommand] ..|> [Command]
+[DirCommand] --> [DirectoryReader]
 [NodeDirectoryReader] ..|> [DirectoryReader]
-[Editor] --> [ExtensionRegistry]
-[ShapeFactory] --> [ShapeProvider]
-[TreeFormatter] --> [TreeDecorator]
-[SetCommand call path] --> [AttributeHandler]
-[ExtensionRegistry] --> [Domain abstractions]
 @enduml
 ```
 
-生产插件只导入 src/public.ts；NodeDirectoryReader 在宿主注入。加载器没有具体插件包名导入或字符串映射。新增功能通过注册，对象创建不再由内核枚举六个构造器。
+### 依赖约束与一致性自查
 
-## 4. 装配和配置
+实线表示直接依赖或继承，虚线表示接口实现或经注入发生的运行时调用。`BuiltinCommandsPlugin.activate` 把两个函数传给 `SetCommand`。后者只知道函数签名，无需引入注册表或任何属性插件。图中的 Public contracts 指 `src/public.ts` 对外导出的契约集合。
 
-代码装配在 src/main.ts 中创建 DirPlugin + NodeDirectoryReader 并调用 registry.activate。配置装配由 PluginLoader.loadConfig/loadModule 解析模块、读取 package.json 并调用同一 activate。标准 CLI 命令：
+- 新的插件只从公开入口导入宿主类型与领域抽象。框体通过 `PluginContext.createShape` 请求子部件，目录命令接收 `DirectoryReader`。具体插件名称只在装配处、清单和实现包中出现。
+- 核对插件的跨目录导入，再检查领域层、应用层、注册表和加载器有无具体可选插件的导入或分支。接入前后的差异还要核对文件名与实际内容，见第 6 节。只靠名称搜索无法证明开闭原则。
+- 能独立扩展的是既有四类行为。引入新的持久化状态、全新的事件源或一种未覆盖的命令策略可能仍需扩展契约。关键字 `locked` 若只来自已有属性，可作为标签规则。可撤销且需保存的锁定行为还涉及序列化、权限与历史，当前没有这种功能。
 
-```powershell
-npm run cli
-npm run cli -- --config plugins.config.json
-npm run cli -- --config plugins.disabled.json
-```
+## 2. 扩展点清单
 
-配置格式：
+接口位于 `src/extensions/` 下对应的同名文件。表中的内核与宿主路径相对 `src/`。全部注册经过 `extensions/ExtensionRegistry.ts` 的 `activate`，违约注册只撤回当前插件，调用失败由 REPL 输出单行 `error: ...`。
+
+| 接口与职责 | 具体调用位置 | 实现和注册名 | 缺省或禁用 | 违约时的行为 |
+|---|---|---|---|---|
+| `ShapeProvider` 创建完整子树并读回 | `application/ShapeFactory.ts` 的 `create/read`，`ExtensionRegistry.ts` 的 `createShape`，`infrastructure/SvgCodec.ts` 的 `decode` | `BuiltinProvider` 六个实例对应 rect、circle、ellipse、line、text、g。`BoxProvider` 提供 box | 默认六种保持可用。未装 box 时创建报 `unknown shape type`，读入带标记的 g 退回普通组 | 类型、create/read、syntax 和可选验证方法校验失败则拒绝注册。可选的 validateContent 在解析子标签前检查内容。读回的 id、标签、类型不符或结构非法则拒绝操作 |
+| `Command` 命令名、语法、文档要求、执行策略 | `application/Editor.ts` 的 `execute/help` 查询 `ExtensionRegistry.getCommand/commandList` | `BuiltinCommandsPlugin` 注册原命令，`StatsCommand` 对应 stats，`DirCommand` 对应 dir | 未注册时从 help 消失，执行报 `unknown command: <name>` | 元数据不合法拒绝注册。返回值必须是字符串。编辑、历史和文档命令失败恢复会话与历史。每条命令只暂存一个保存目标 |
+| `AttributeHandler` 为已有 set 提供领域语义 | `host/BuiltinCommandsPlugin.ts` 的 `activate` 注入回调。`application/commands/SetCommand.ts` 的 `execute/undoMessage` 调用 `ExtensionRegistry.applyAttribute/attributeValue` | `BoxAttribute` 两个实例，`box-fill` 和 `box-label` | 没有命中使用原图形白名单。普通矩形不能设置 label | 多命中拒绝。查询应为纯布尔判断，处理失败丢弃副本且不回退 |
+| `TreeDecorator` 生成单行标签，可监听成功事件 | `application/TreeFormatter.ts` 的 `tree/children` 使用 `ExtensionRegistry.prepareTree` 生成的逐行函数。`Editor.ts` 的 `notify/execute` 在成功后触发 `ExtensionRegistry.notify` | `BoxTypeLabel` 注册为 `box-type-label`，`ModifiedStar` 注册为 `modified-star` | 无标签时保持原树输出。空字符串不占空格 | 返回多行或非字符串、抛错均拒绝这次树渲染。事件异常报告 `tree decorator event failed`，已提交编辑保留 |
+
+## 3. 模式与设计取舍
+
+- **命令模式**　`Editor` 查找并执行命令。编辑命令在文档副本上完成一次操作，`History` 管理前后快照。`stats` 是只读命令，按 `SvgDocument.all()` 的深度优先顺序和 Map 首次插入顺序计数。`isContainer` 区分叶子和容器，根 SVG 不计入，嵌套框的矩形和文字分别计数。
+- **组合模式**　`Box` 继承 `Group` 并保留 `type=g` 和 `kind=box`。它通过上下文调用矩形和文本提供器。分组、移动和遍历无需识别具体复合类型。
+- **装饰器的应用**　树格式化器保留行的基础内容，注册表依次收集独立的尾缀规则，类似课件中的 Eclipse 标签示例。这里用有序规则列表组合结果，未逐层包装同接口的渲染器对象。星号插件还通过成功事件观察编辑状态。
+- **适配器模式**　`DirCommand` 是客户端，`DirectoryReader` 是按客户端需求定义的目标接口，`NodeDirectoryReader` 把 Node 的 `fs.readdir` 和 `Dirent` 转为 `name/kind`。命令可以直接接受测试替身，真实目录集成测试另行验证。
+- **开闭原则**　框架阶段为创建、设置属性与恢复原值补充通用反馈方法，保留原有默认文案。框架准备提交为 `814d052`，实际接入 box 在后续独立提交完成。第 6 节提供两个入口的差异证据。
+
+`dir` 在没有文档时也可使用，读取进程工作目录，不跟随 SVG 路径。只列直接子项，包含隐藏项，过滤 `.` 与 `..`。分组顺序为 `[DIR]`、`[FILE]`、`[LINK]`、`[OTHER]`，组内按名称升序，标记后两个空格，不遍历符号链接。空目录显示 `(empty directory)`，读取失败显示 `error: cannot read directory: <path>`。两条查询命令都不写历史。
+
+## 4. 两种装配
+
+[启动说明](../README.md)列出了源码与编译版命令。`src/host/bootstrap.ts` 先装入默认图形和原命令。`src/main.ts` 在代码模式显式选择模块，在配置模式调用 `src/host/PluginLoader.ts` 的 `loadConfig/loadModule`。两边都使用包的真实 `package.json`、同一插件入口和 `ExtensionRegistry.activate`。目录服务由宿主注入，两种方式的插件均从 `PluginContext.directory` 获取。
 
 ```json
-{"plugins":[{"module":"./plugins/command-dir","options":{},"enabled":true}]}
+{
+  "plugins": [
+    { "module": "./plugins/command-dir" },
+    { "module": "./plugins/command-stats" },
+    { "module": "./plugins/shape-box" },
+    { "module": "./plugins/tree-modified-star" }
+  ]
+}
 ```
 
-plugins 为数组，module 为非空字符串，enabled 缺省 true，options 是原样传递的任意 JSON 数据。相对路径以配置文件目录为基准，包名按该目录下 Node 模块解析。按数组顺序逐一加载，enabled=false 不解析、不求值。具体模块要有 package.json，默认导出 Plugin 实例；contributes 的 shapes/commands/decorators/attributes 缺省为空，并比较类别和名称集合。
+[默认配置](../plugins.config.json)与代码装配顺序一致。[禁用配置](../plugins.disabled.json)只保留默认能力。`module` 是包名或相对于配置文件的路径。按数组顺序加载，`enabled: false` 跳过解析和求值，`options` 作为第二个参数原样传给插件。当前四个包都无需额外选项。构建时复制配置和包清单，并把入口改为编译后的 `.js`。
 
-激活只注册到暂存表，校验通过才提交；失败丢弃当前插件全部注册。四类错误按作业格式报告；重复名称报 duplicate registration；配置语法/结构错误报 invalid plugin config 并继续默认内置能力。模块求值或依赖失败归类 failed to activate，不误报顶层插件不存在。
+`contributes` 分别声明 shapes、commands、decorators、attributes 四类名称，缺项视为空集合。暂存完成后比较类别和名称集合，成功才提交。重复名称、清单不符或激活抛错撤销当前插件的暂存，保留之前的成功注册，继续下一个。配置本身非法时以默认能力启动。顶层模块未找到与依赖或模块求值失败分别报告。[加载器测试](../test/loader.test.ts)和[注册表测试](../test/extensions.test.ts)核对异常文案与回滚。
 
-dir 的包声明位于 plugins/command-dir/package.json。默认导出从 PluginContext.directory 取宿主服务，命令本身不导入具体适配器。编译入口在 dist，构建脚本复制 manifest 并将 .ts 入口改为 .js。
+## 5. 架构决策记录
 
-## 5. dir 与适配器模式
+1. [加载事务与清单校验](adr/001-registration-transactions.md)
+2. [属性处理、冲突与撤销边界](adr/002-attribute-transactions.md)
+3. [复合图形读回、降级和结构保护](adr/003-provider-readback.md)
+4. [目录适配器与稳定排序](adr/004-directory-adapter.md)
+5. [未保存状态、祖先传播与标签顺序](adr/005-modified-star.md)
+6. [命令、快照和成功事件的职责](adr/006-command-history.md)
 
-Client：DirCommand。Target：DirectoryReader。Adapter：NodeDirectoryReader。Adaptee：Node fs.readdir / Dirent。
+## 6. 验收、指标和过程
 
-dir 无参数，无文档也能用，不进入历史，不改变 cwd/默认保存路径/文档。文件列表包含隐藏项，目录优先，文件随后，分组内使用固定字符串升序比较。符号链接显示 [LINK]，其他特殊项显示 [OTHER]，不遍历目标。每个标记后恰好两个空格。空目录输出 (empty directory)，失败为 cannot read directory: path。
+| 插件 | 代码接入 | 配置接入 | 复验证据 |
+|---|---|---|---|
+| dir | `46191ba` | `7c542a5` | A 的原代码提交与 B 在同一框架上的配置复验 |
+| stats | `7c7a27e` | `a70e701` | 基于上面两个 dir 版本单独追加同一统计包 |
+| box、属性、类型标签 | `a32bd85` | `66e1297` | 共同父提交 `fa5065e`，分别接入，再合并为 `3dcf783` |
+| modified-star | `4c1aef4` | `61b62ba` | 共同父提交 `3dcf783`，分别接入，再合并为 `f004647` |
 
-## 6. ADR 与 B 接入
+`npm run verify:b` 按各自父提交检查实际目录、旧插件和运行源码的差异，核对新增包的 Git 树对象相同。代码方式只改 `src/main.ts`，配置方式只改 `plugins.config.json`。包内清单负责声明入口和注册名，包内测试使用替身。额外的 `test/box.test.ts`、`test/tree-plugins.test.ts`、A 的 `test/dir.test.ts` 用于集成验收，`46191ba` 附带框架指标。各演示均未借助锁文件变更。
 
-- [001：加载事务和清单校验](adr/001-registration-transactions.md)
-- [002：属性事务与冲突拒绝](adr/002-attribute-transactions.md)
-- [003：Provider 读回、降级与结构边界](adr/003-provider-readback.md)
-- [004：目录适配器与确定性输出](adr/004-directory-adapter.md)
+[机器生成的差异和输出摘要](../docs/evidence/member-b/verification.json)列出每个父提交、实际变更文件、插件树和输出哈希。脚本使用 Git 和 tar 还原不同提交，固定工作目录，结果保存在目录外。四个[回放输入](transcript)分别验证 §6 基础会话、§6.1 版本 B、stats/dir 查询以及保存与撤销。输入只有命令和注释，[预期输出](transcript/expected)与 [other.svg](transcript/other.svg) 独立保存。比较标准输出、错误输出和 SVG 原始字节。
 
-这些是成员 A 已实现的框架决策，尚未声称获得 B 的评审。B 的 dirty 策略、祖先传播及标签顺序应补充 ADR，正式 box 语义应配套独立测试。具体方法、步骤及注意事项见 [交接指南](member-b-handoff.md)。
+关闭全部可选插件后，`test/assembly.test.ts` 从真实历史导出 Phase 1，比较帮助、三组会话和保存的 SVG。其中[第三组](transcript/cli-review.txt)取自 DeepSeek 独立审查生成的 87 条命令，含非法参数、历史操作与文件错误。保留原 CLI 的树间距以及显式设置的 `stroke=black`。启用星号时，首次保存前的新节点带星。禁用该插件即可单独观察原题中的 `(box)` 标签。
 
-## 7. Git 验收证据
+### 质量保证
 
-| 节点 | 提交/分支 | 证据 |
-|---|---|---|
-| 远程 Phase 1 基线 | 1ba8f92 | fetch 已核实，phase1-baseline.json 记录 |
-| 框架可扩展 | 9b4a358 | 接口、注册、加载器、事务；无生产 dir 插件 |
-| 代码装配 dir | 46191ba，phase2/member-a 历史 | 运行代码只新增 plugins/command-dir 并改一个 src/main.ts；附测试和脚本生成的框架指标 |
-| 配置装配 dir | fbb97f0，phase2/member-a-config | 从 9b4a358 出发，新增相同插件、只修改 plugins.config.json；src 无差异，另加测试 |
+`npm run typecheck` 覆盖实现和测试。`npm test` 包含插件独立测试、宿主集成和真实 Phase 1 命令行对照。`test/assembly.test.ts` 还比较了分组混入文本、CDATA、嵌套标签、错误标记与合法空白。`test/readback.test.ts` 在读入失败后继续执行重做、撤销和无参数保存，检查会话是否仍指向原文件。`test/stats.test.ts` 用两个共享 SVG 标签的测试插件类型验证统计边界。最后用 `npm run verify:b` 复验不同装配和历史差异并核对[当前验收记录](../docs/evidence/README.md)。
 
-复查命令（必须先确认路径存在）：
+[指标清单](../docs/metrics/member-b/files.md)和[分类增量](../docs/metrics/member-b/metrics.json)由 [metrics.mjs](../scripts/metrics.mjs) 读取 `1ba8f92` 与 `5402738` 生成。框架引入注册、校验与事务成本，插件区承担图形、命令和显示规则。旧几何基类随插件迁移，分类变化会影响数字。评估扩展成本应同时看每个接入提交的差异。正式 `final` 到 `p2` 数据须在小组确认标签后生成。
 
-```powershell
-git diff --name-status 9b4a358 46191ba
-git diff 9b4a358 46191ba -- src/application src/domain src/extensions src/infrastructure src/host
-git diff --name-status 9b4a358 fbb97f0
-git diff 9b4a358 fbb97f0 -- src
-node scripts/verify-assemblies.mjs --code 46191ba --config fbb97f0
-```
-
-前两组内核差异为空。最后的脚本从两个实际提交生成临时 checkout，创建固定目录，在目录外捕获日志，对两个输出流逐字节对比。结果和哈希保存在 docs/evidence。主开发分支之后可继续完善通用接口，但不得将新提交冒充原 dir 接入的零改动证明。
-
-## 8. 验证与未完成项
-
-### 实际检查与纠正记录
-
-- 初步上下文只有注册方法，不足以让复合 Provider 通过公开接口创建默认矩形/文字；补充 createShape 服务，并用 ProbeGroup 替身验证，避免要求 B 导入内部类。
-- 初版 handles 纯查询检查只比较属性，无法发现文本或子树变化；改为包含文本和子树的指纹，新增变更 text 的违约测试。
-- 插件可能在 context.edit 成功后再抛错；增加外层命令检查点和延迟成功事件，确保该异常也恢复文档和 redo。
-- 工程 dir 测试包含宿主集成，不能单独代表插件独立测试；增加包内 3 项最小上下文用例，并为构建/指标排除 .test.ts。
-
-### 验证结果
-
-独立插件入口另行验证：npm run test:dir（等价 npm --prefix plugins/command-dir test）3/3 通过，仅依赖 DirCommand/DirPlugin、公开接口和最小上下文替身，不启动宿主或依赖其他插件。这 3 项独立用例与下述 48 项工程用例分别统计。
-
-本次实际结果：48/48 项测试通过，类型检查与构建通过。运行环境 Node.js v24.14.1、npm 11.11.0，原始日志和摘要记录于 docs/evidence/validation.txt 与 validation.json。包含原 35 项测试、加载器故障路径、全类别注册回滚、属性事务、命令运行异常回滚、通用复合图形替身、目录适配器、当前双装配及真实历史基线比较。
-
-未增加任何扩展时，通过 help + Phase 1 回放输入比较，stdout/stderr 与 1ba8f92 逐字节一致。对照的是明确哈希，不伪称已存在 final。
-
-历史指标脚本读取 git ls-tree/git show，通过 TypeScript AST 计算圈复杂度，分组行数/文件职责导出到 docs/metrics；方法与排除范围见该目录 README。当前仅为 A 阶段指标；待确认 final 并完成小组 p2 后须重跑正式对比。没有自动打 final/p2。
-
-仍待 B：独立六类 Provider 迁移、stats、box 和属性处理器、modified-star 与类型标签、相应独立测试和完整 box/stats 会话。仍待共同完成：B 的独立复现与评审、全组集成、课程最终提交和标签。
+[协作、人工评审、AI 建议纠正和待办](member-b-review.md) · [流程图](../docs/evidence/member-b/flowchart-box.svg) · [交互回放](../docs/evidence/member-b/undo-demo.html)

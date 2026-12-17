@@ -8,231 +8,231 @@
       {
         "path": "src/application/Editor.ts",
         "category": "kernel",
-        "responsibility": "Exports Editor",
+        "responsibility": "调度命令并协调会话、存储和历史",
         "lines": 117,
         "complexity": 33
       },
       {
         "path": "src/application/EditorSession.ts",
         "category": "kernel",
-        "responsibility": "Exports EditorSession",
+        "responsibility": "维护活动文档和默认保存路径",
         "lines": 20,
         "complexity": 6
       },
       {
         "path": "src/application/History.ts",
         "category": "kernel",
-        "responsibility": "Exports History",
+        "responsibility": "管理编辑草稿、撤销和重做栈及历史阻断点",
         "lines": 49,
         "complexity": 9
       },
       {
         "path": "src/application/HistoryEntry.ts",
         "category": "kernel",
-        "responsibility": "Exports HistoryEntry",
+        "responsibility": "保存一项编辑的前后快照与双向反馈",
         "lines": 11,
         "complexity": 1
       },
       {
         "path": "src/application/ShapeFactory.ts",
         "category": "kernel",
-        "responsibility": "Exports ShapeFactory",
+        "responsibility": "集中处理图形创建和读入构造",
         "lines": 26,
         "complexity": 3
       },
       {
         "path": "src/application/TreeFormatter.ts",
         "category": "kernel",
-        "responsibility": "Exports TreeFormatter",
+        "responsibility": "排列整树、子树和单节点的文字输出",
         "lines": 32,
         "complexity": 10
       },
       {
         "path": "src/application/commands/AddToCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports AddToCommand",
+        "responsibility": "把图形移入指定容器并记录原位置反馈",
         "lines": 17,
         "complexity": 4
       },
       {
         "path": "src/application/commands/Command.ts",
         "category": "plugin",
-        "responsibility": "Exports Command",
+        "responsibility": "定义一次编辑和对应撤销反馈的协议",
         "lines": 6,
         "complexity": 0
       },
       {
         "path": "src/application/commands/CommandArguments.ts",
         "category": "plugin",
-        "responsibility": "Exports CommandArguments",
+        "responsibility": "统一检查命令参数个数并解析数值",
         "lines": 15,
         "complexity": 8
       },
       {
         "path": "src/application/commands/CreateCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports CreateCommand",
+        "responsibility": "解析父组与创建参数并将新图形加入文档",
         "lines": 24,
         "complexity": 6
       },
       {
         "path": "src/application/commands/DeleteCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports DeleteCommand",
+        "responsibility": "删除目标子树并说明恢复位置",
         "lines": 18,
         "complexity": 4
       },
       {
         "path": "src/application/commands/GroupCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports GroupCommand",
+        "responsibility": "把多个图形组成新分组",
         "lines": 14,
         "complexity": 3
       },
       {
         "path": "src/application/commands/MoveCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports MoveCommand",
+        "responsibility": "平移目标并生成逆向位移提示",
         "lines": 17,
         "complexity": 3
       },
       {
         "path": "src/application/commands/ReorderCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports ReorderCommand",
+        "responsibility": "调整同级图形的前后次序",
         "lines": 17,
         "complexity": 4
       },
       {
         "path": "src/application/commands/ScaleCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports ScaleCommand",
+        "responsibility": "校验缩放因子并缩放图形或子树",
         "lines": 20,
         "complexity": 6
       },
       {
         "path": "src/application/commands/SetCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports SetCommand",
+        "responsibility": "读取旧值并处理属性修改与恢复提示",
         "lines": 19,
         "complexity": 5
       },
       {
         "path": "src/application/commands/UngroupCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports UngroupCommand",
+        "responsibility": "解除分组并恢复子节点的同级关系",
         "lines": 13,
         "complexity": 3
       },
       {
         "path": "src/application/ports/DocumentStore.ts",
         "category": "kernel",
-        "responsibility": "Exports DocumentStore",
+        "responsibility": "定义文档读取及写出端口",
         "lines": 6,
         "complexity": 0
       },
       {
         "path": "src/cli/Repl.ts",
         "category": "assembly",
-        "responsibility": "Exports Repl",
+        "responsibility": "逐行读取终端输入并分离正常输出和错误",
         "lines": 29,
         "complexity": 8
       },
       {
         "path": "src/cli/Tokenizer.ts",
         "category": "assembly",
-        "responsibility": "Exports Tokenizer",
+        "responsibility": "按空白、引号和转义规则拆分命令参数",
         "lines": 29,
         "complexity": 14
       },
       {
         "path": "src/domain/EditorError.ts",
         "category": "kernel",
-        "responsibility": "Exports EditorError",
+        "responsibility": "表示可向用户报告的编辑错误并校验数字",
         "lines": 12,
         "complexity": 5
       },
       {
         "path": "src/domain/SvgDocument.ts",
         "category": "kernel",
-        "responsibility": "Exports SvgDocument",
+        "responsibility": "维护画布、整树标识约束和结构编辑操作",
         "lines": 86,
         "complexity": 40
       },
       {
         "path": "src/domain/shapes/Circle.ts",
         "category": "plugin",
-        "responsibility": "Exports Circle",
+        "responsibility": "维护圆心、半径与几何变换",
         "lines": 10,
         "complexity": 1
       },
       {
         "path": "src/domain/shapes/Ellipse.ts",
         "category": "plugin",
-        "responsibility": "Exports Ellipse",
+        "responsibility": "维护椭圆中心、双轴半径与几何变换",
         "lines": 10,
         "complexity": 1
       },
       {
         "path": "src/domain/shapes/GeometricShape.ts",
         "category": "kernel",
-        "responsibility": "Exports GeometricShape",
+        "responsibility": "复用几何数值属性校验、初始值处理和坐标变换",
         "lines": 48,
         "complexity": 27
       },
       {
         "path": "src/domain/shapes/Group.ts",
         "category": "kernel",
-        "responsibility": "Exports Group",
+        "responsibility": "封装子节点次序、父子关系与组合变换",
         "lines": 39,
         "complexity": 18
       },
       {
         "path": "src/domain/shapes/Line.ts",
         "category": "plugin",
-        "responsibility": "Exports Line",
+        "responsibility": "维护直线两端点和几何变换",
         "lines": 13,
         "complexity": 3
       },
       {
         "path": "src/domain/shapes/Rect.ts",
         "category": "plugin",
-        "responsibility": "Exports Rect",
+        "responsibility": "维护矩形位置、宽高与几何变换",
         "lines": 11,
         "complexity": 1
       },
       {
         "path": "src/domain/shapes/Shape.ts",
         "category": "kernel",
-        "responsibility": "Exports Shape",
+        "responsibility": "定义统一图形接口、样式和树操作默认行为",
         "lines": 58,
         "complexity": 27
       },
       {
         "path": "src/domain/shapes/Text.ts",
         "category": "plugin",
-        "responsibility": "Exports Text",
+        "responsibility": "维护文字内容、基准位置和样式",
         "lines": 31,
         "complexity": 8
       },
       {
         "path": "src/infrastructure/FileDocumentStore.ts",
         "category": "assembly",
-        "responsibility": "Exports FileDocumentStore",
+        "responsibility": "在文件与文档之间传递 SVG 文本并处理读写错误",
         "lines": 26,
         "complexity": 6
       },
       {
         "path": "src/infrastructure/SvgCodec.ts",
         "category": "assembly",
-        "responsibility": "Exports SvgCodec",
+        "responsibility": "解析受支持的 SVG 子集、分配标识并编码文档",
         "lines": 110,
         "complexity": 57
       },
       {
         "path": "src/main.ts",
         "category": "assembly",
-        "responsibility": "Module entry or assembly",
+        "responsibility": "选择装配方式并启动命令行会话",
         "lines": 10,
         "complexity": 0
       }
@@ -253,370 +253,370 @@
     }
   },
   "after": {
-    "ref": "HEAD",
+    "ref": "ef2f4cc93ff8c73ef5c291284441703aa93f4fbe",
     "revision": "ef2f4cc93ff8c73ef5c291284441703aa93f4fbe",
     "files": [
       {
         "path": "plugins/command-dir/DirCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports DirCommand",
+        "responsibility": "通过目录服务列出当前目录并格式化输出",
         "lines": 20,
         "complexity": 10
       },
       {
         "path": "plugins/command-dir/activate.ts",
         "category": "plugin",
-        "responsibility": "Module entry or assembly",
+        "responsibility": "为动态加载导出目录插件实例",
         "lines": 2,
         "complexity": 0
       },
       {
         "path": "plugins/command-dir/index.ts",
         "category": "plugin",
-        "responsibility": "Exports DirPlugin",
+        "responsibility": "注入目录读取服务并注册 dir 命令",
         "lines": 6,
         "complexity": 3
       },
       {
         "path": "src/application/Editor.ts",
         "category": "kernel",
-        "responsibility": "Exports Editor",
+        "responsibility": "调度命令并协调会话、存储和历史",
         "lines": 106,
         "complexity": 35
       },
       {
         "path": "src/application/EditorSession.ts",
         "category": "kernel",
-        "responsibility": "Exports EditorSession",
+        "responsibility": "维护活动文档和默认保存路径",
         "lines": 20,
         "complexity": 6
       },
       {
         "path": "src/application/History.ts",
         "category": "kernel",
-        "responsibility": "Exports History",
+        "responsibility": "管理编辑草稿、撤销和重做栈及历史阻断点",
         "lines": 56,
         "complexity": 11
       },
       {
         "path": "src/application/HistoryEntry.ts",
         "category": "kernel",
-        "responsibility": "Exports HistoryEntry",
+        "responsibility": "保存一项编辑的前后快照与双向反馈",
         "lines": 11,
         "complexity": 1
       },
       {
         "path": "src/application/ShapeFactory.ts",
         "category": "kernel",
-        "responsibility": "Exports ShapeFactory",
+        "responsibility": "集中处理图形创建和读入构造",
         "lines": 19,
         "complexity": 7
       },
       {
         "path": "src/application/TreeFormatter.ts",
         "category": "kernel",
-        "responsibility": "Exports TreeFormatter",
+        "responsibility": "排列整树、子树和单节点的文字输出",
         "lines": 36,
         "complexity": 11
       },
       {
         "path": "src/application/commands/AddToCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports AddToCommand",
+        "responsibility": "把图形移入指定容器并记录原位置反馈",
         "lines": 17,
         "complexity": 4
       },
       {
         "path": "src/application/commands/Command.ts",
         "category": "plugin",
-        "responsibility": "Exports Command",
+        "responsibility": "定义一次编辑和对应撤销反馈的协议",
         "lines": 6,
         "complexity": 0
       },
       {
         "path": "src/application/commands/CommandArguments.ts",
         "category": "plugin",
-        "responsibility": "Exports CommandArguments",
+        "responsibility": "统一检查命令参数个数并解析数值",
         "lines": 15,
         "complexity": 8
       },
       {
         "path": "src/application/commands/CreateCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports CreateCommand",
+        "responsibility": "解析父组与创建参数并将新图形加入文档",
         "lines": 24,
         "complexity": 6
       },
       {
         "path": "src/application/commands/DeleteCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports DeleteCommand",
+        "responsibility": "删除目标子树并说明恢复位置",
         "lines": 18,
         "complexity": 4
       },
       {
         "path": "src/application/commands/GroupCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports GroupCommand",
+        "responsibility": "把多个图形组成新分组",
         "lines": 15,
         "complexity": 3
       },
       {
         "path": "src/application/commands/MoveCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports MoveCommand",
+        "responsibility": "平移目标并生成逆向位移提示",
         "lines": 17,
         "complexity": 3
       },
       {
         "path": "src/application/commands/ReorderCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports ReorderCommand",
+        "responsibility": "调整同级图形的前后次序",
         "lines": 17,
         "complexity": 4
       },
       {
         "path": "src/application/commands/ScaleCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports ScaleCommand",
+        "responsibility": "校验缩放因子并缩放图形或子树",
         "lines": 20,
         "complexity": 6
       },
       {
         "path": "src/application/commands/SetCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports SetCommand",
+        "responsibility": "读取旧值并处理属性修改与恢复提示",
         "lines": 21,
         "complexity": 6
       },
       {
         "path": "src/application/commands/UngroupCommand.ts",
         "category": "plugin",
-        "responsibility": "Exports UngroupCommand",
+        "responsibility": "解除分组并恢复子节点的同级关系",
         "lines": 13,
         "complexity": 3
       },
       {
         "path": "src/application/ports/DocumentStore.ts",
         "category": "kernel",
-        "responsibility": "Exports DocumentStore",
+        "responsibility": "定义文档读取及写出端口",
         "lines": 6,
         "complexity": 0
       },
       {
         "path": "src/cli/Repl.ts",
         "category": "assembly",
-        "responsibility": "Exports Repl",
+        "responsibility": "逐行读取终端输入并分离正常输出和错误",
         "lines": 29,
         "complexity": 8
       },
       {
         "path": "src/cli/Tokenizer.ts",
         "category": "assembly",
-        "responsibility": "Exports Tokenizer",
+        "responsibility": "按空白、引号和转义规则拆分命令参数",
         "lines": 29,
         "complexity": 14
       },
       {
         "path": "src/domain/EditorError.ts",
         "category": "kernel",
-        "responsibility": "Exports EditorError",
+        "responsibility": "表示可向用户报告的编辑错误并校验数字",
         "lines": 12,
         "complexity": 5
       },
       {
         "path": "src/domain/SvgDocument.ts",
         "category": "kernel",
-        "responsibility": "Exports SvgDocument",
+        "responsibility": "维护画布、整树标识约束和结构编辑操作",
         "lines": 108,
         "complexity": 47
       },
       {
         "path": "src/domain/shapes/Circle.ts",
         "category": "plugin",
-        "responsibility": "Exports Circle",
+        "responsibility": "维护圆心、半径与几何变换",
         "lines": 10,
         "complexity": 1
       },
       {
         "path": "src/domain/shapes/Ellipse.ts",
         "category": "plugin",
-        "responsibility": "Exports Ellipse",
+        "responsibility": "维护椭圆中心、双轴半径与几何变换",
         "lines": 10,
         "complexity": 1
       },
       {
         "path": "src/domain/shapes/GeometricShape.ts",
         "category": "kernel",
-        "responsibility": "Exports GeometricShape",
+        "responsibility": "复用几何数值属性校验、初始值处理和坐标变换",
         "lines": 48,
         "complexity": 27
       },
       {
         "path": "src/domain/shapes/Group.ts",
         "category": "kernel",
-        "responsibility": "Exports Group",
+        "responsibility": "封装子节点次序、父子关系与组合变换",
         "lines": 40,
         "complexity": 18
       },
       {
         "path": "src/domain/shapes/Line.ts",
         "category": "plugin",
-        "responsibility": "Exports Line",
+        "responsibility": "维护直线两端点和几何变换",
         "lines": 13,
         "complexity": 3
       },
       {
         "path": "src/domain/shapes/Rect.ts",
         "category": "plugin",
-        "responsibility": "Exports Rect",
+        "responsibility": "维护矩形位置、宽高与几何变换",
         "lines": 11,
         "complexity": 1
       },
       {
         "path": "src/domain/shapes/Shape.ts",
         "category": "kernel",
-        "responsibility": "Exports Shape",
+        "responsibility": "定义统一图形接口、样式和树操作默认行为",
         "lines": 63,
         "complexity": 33
       },
       {
         "path": "src/domain/shapes/Text.ts",
         "category": "plugin",
-        "responsibility": "Exports Text",
+        "responsibility": "维护文字内容、基准位置和样式",
         "lines": 31,
         "complexity": 8
       },
       {
         "path": "src/extensions/AttributeHandler.ts",
         "category": "kernel",
-        "responsibility": "Exports AttributeHandler",
+        "responsibility": "定义属性匹配、旧值读取和修改协议",
         "lines": 7,
         "complexity": 0
       },
       {
         "path": "src/extensions/Command.ts",
         "category": "kernel",
-        "responsibility": "Exports Command",
+        "responsibility": "声明命令名称、帮助语法、文档前提和执行策略",
         "lines": 8,
         "complexity": 0
       },
       {
         "path": "src/extensions/DirectoryReader.ts",
         "category": "kernel",
-        "responsibility": "Exports DirectoryEntry, DirectoryReader",
+        "responsibility": "隔离目录条目读取接口与具体文件系统",
         "lines": 8,
         "complexity": 0
       },
       {
         "path": "src/extensions/ExecutionContext.ts",
         "category": "kernel",
-        "responsibility": "Exports ExecutionContext",
+        "responsibility": "限定命令执行时可用的查询、编辑和会话操作",
         "lines": 15,
         "complexity": 0
       },
       {
         "path": "src/extensions/ExtensionRegistry.ts",
         "category": "kernel",
-        "responsibility": "Exports ExtensionRegistry",
+        "responsibility": "暂存并核对注册项，分发命令、图形、属性和树标签",
         "lines": 125,
         "complexity": 83
       },
       {
         "path": "src/extensions/Plugin.ts",
         "category": "kernel",
-        "responsibility": "Exports Contributions, PluginManifest, PluginContext, Plugin",
+        "responsibility": "声明激活入口、贡献清单和注册上下文",
         "lines": 24,
         "complexity": 0
       },
       {
         "path": "src/extensions/ShapeProvider.ts",
         "category": "kernel",
-        "responsibility": "Exports ShapeRecord, ShapeProvider",
+        "responsibility": "约定图形构造与 SVG 记录读入协议",
         "lines": 13,
         "complexity": 0
       },
       {
         "path": "src/extensions/TreeDecorator.ts",
         "category": "kernel",
-        "responsibility": "Exports EditorEvent, TreeContext, TreeDecorator",
+        "responsibility": "约定树行标签、渲染上下文和成功事件回调",
         "lines": 15,
         "complexity": 0
       },
       {
         "path": "src/host/BuiltinCommand.ts",
         "category": "assembly",
-        "responsibility": "Exports BuiltinCommand",
+        "responsibility": "把内置操作和命令元数据封装为注册项",
         "lines": 7,
         "complexity": 2
       },
       {
         "path": "src/host/BuiltinCommandsPlugin.ts",
         "category": "assembly",
-        "responsibility": "Exports BuiltinCommandsPlugin",
+        "responsibility": "注册基础命令并注入编辑构造和属性分发逻辑",
         "lines": 50,
         "complexity": 24
       },
       {
         "path": "src/host/BuiltinShapeProvider.ts",
         "category": "assembly",
-        "responsibility": "Exports BuiltinShapeProvider",
+        "responsibility": "将原有图形类适配到创建和读回接口，供迁移阶段使用",
         "lines": 18,
         "complexity": 13
       },
       {
         "path": "src/host/CompatibilityShapesPlugin.ts",
         "category": "assembly",
-        "responsibility": "Exports CompatibilityShapesPlugin",
+        "responsibility": "迁移期间从宿主注册原有六种图形以维持基础能力",
         "lines": 15,
         "complexity": 2
       },
       {
         "path": "src/host/PluginLoader.ts",
         "category": "assembly",
-        "responsibility": "Exports PluginLoader",
+        "responsibility": "解析配置与模块路径并将插件交给统一激活入口",
         "lines": 42,
         "complexity": 23
       },
       {
         "path": "src/host/bootstrap.ts",
         "category": "assembly",
-        "responsibility": "Module entry or assembly",
+        "responsibility": "创建默认宿主，装配服务并激活基础图形和命令",
         "lines": 36,
         "complexity": 6
       },
       {
         "path": "src/infrastructure/FileDocumentStore.ts",
         "category": "assembly",
-        "responsibility": "Exports FileDocumentStore",
+        "responsibility": "在文件与文档之间传递 SVG 文本并处理读写错误",
         "lines": 26,
         "complexity": 6
       },
       {
         "path": "src/infrastructure/NodeDirectoryReader.ts",
         "category": "assembly",
-        "responsibility": "Exports NodeDirectoryReader",
+        "responsibility": "把 Node 文件系统条目适配为目录服务数据",
         "lines": 11,
         "complexity": 7
       },
       {
         "path": "src/infrastructure/SvgCodec.ts",
         "category": "assembly",
-        "responsibility": "Exports SvgCodec",
+        "responsibility": "解析受支持的 SVG 子集、分配标识并编码文档",
         "lines": 101,
         "complexity": 50
       },
       {
         "path": "src/main.ts",
         "category": "assembly",
-        "responsibility": "Module entry or assembly",
+        "responsibility": "选择装配方式并启动命令行会话",
         "lines": 18,
         "complexity": 1
       },
       {
         "path": "src/public.ts",
         "category": "kernel",
-        "responsibility": "Module entry or assembly",
+        "responsibility": "集中导出插件可依赖的类型和领域对象",
         "lines": 12,
         "complexity": 0
       }

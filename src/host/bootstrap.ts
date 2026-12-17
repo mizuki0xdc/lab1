@@ -1,5 +1,7 @@
 import { ExtensionRegistry } from '../extensions/ExtensionRegistry.js';
-import { CompatibilityShapesPlugin } from './CompatibilityShapesPlugin.js';
+import { createRequire } from 'node:module';
+import builtinShapes from '../../plugins/builtin-shapes/index.js';
+import type { PluginManifest } from '../public.js';
 import { BuiltinCommandsPlugin } from './BuiltinCommandsPlugin.js';
 import { ShapeFactory } from '../application/ShapeFactory.js';
 import { Editor } from '../application/Editor.js';
@@ -21,8 +23,9 @@ export const baselineUsage = [
   'Saving another copy does not change that default path.',
   'Successful init/read/save or canvas resize blocks undo/redo until the next edit.',
 ];
+const shapesManifest: PluginManifest = createRequire(import.meta.url)('../../plugins/builtin-shapes/package.json');
 export async function createFactory(registry = new ExtensionRegistry()):Promise<ShapeFactory> {
-  const ok=await registry.activate(new CompatibilityShapesPlugin(),{name:'baseline-shapes',contributes:{shapes:['rect','circle','ellipse','line','text','g']}});
+  const ok = await registry.activate(builtinShapes, shapesManifest);
   if(!ok) throw new Error('baseline shape activation failed');
   return new ShapeFactory(registry);
 }

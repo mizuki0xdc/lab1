@@ -1,16 +1,31 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { dirname,resolve,join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { dirname,isAbsolute,resolve,join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { resolve as resolveImport } from 'import-meta-resolve';
 import type { ExtensionRegistry } from '../extensions/ExtensionRegistry.js';
 import type { Plugin,PluginManifest } from '../extensions/Plugin.js';
+
+function resolveEntry(specifier: string, configPath: string): string {
+  const parent = pathToFileURL(resolve(configPath));
+  // Local plugin directories may use package.json main. Bare names prefer Node's import conditions.
+  if (!specifier.startsWith('.') && !isAbsolute(specifier)) {
+    try {
+      return fileURLToPath(resolveImport(specifier, parent.href));
+    } catch (error) {
+      // A package may expose only the require condition.
+      if ((error as NodeJS.ErrnoException).code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED') throw error;
+    }
+  }
+  return createRequire(parent).resolve(specifier);
+}
 
 export class PluginLoader {
   constructor(private readonly registry:ExtensionRegistry,private readonly report:(message:string)=>void) {}
   async loadConfig(configPath:string):Promise<void> {
     let entries:Array<{module:string;enabled?:boolean;options?:unknown}>;
     try {
-      const config=JSON.parse(await readFile(configPath,'utf8')) as Record<string,unknown>;
+      const config=JSON.parse((await readFile(configPath,'utf8')).replace(/^\uFEFF/, '')) as Record<string,unknown>;
       if(!config || !Array.isArray(config.plugins)) throw new Error();
       entries=config.plugins;
       if(!entries.every(item=>item && typeof item.module==='string' && item.module.length>0 &&
@@ -20,8 +35,16 @@ export class PluginLoader {
   }
   async loadModule(module:string,configPath:string,options?:unknown):Promise<void> {
     let filename:string;
-    try { filename=createRequire(pathToFileURL(resolve(configPath))).resolve(module); }
-    catch { this.report(`error: plugin not found: ${module}`);return; }
+    try { filename=resolveEntry(module, configPath); }
+    catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === 'MODULE_NOT_FOUND' || code === 'ERR_MODULE_NOT_FOUND') {
+        this.report(`error: plugin not found: ${module}`);
+      } else {
+        this.report(`error: plugin failed to activate: ${module} (${error instanceof Error ? error.message : String(error)})`.replace(/[\r\n]+/g, ' '));
+      }
+      return;
+    }
     let name=module;
     try {
       let folder=dirname(filename),manifest:PluginManifest|undefined;

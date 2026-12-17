@@ -22,8 +22,13 @@ export class SvgDocument {
     this.canvasHeight = height;
   }
   all(): Shape[] {
-    const visit = (shape: Shape): Shape[] => [shape, ...shape.children.flatMap(visit)];
-    return this.children.flatMap(visit);
+    const result: Shape[] = [];
+    const visit = (shape: Shape): void => {
+      result.push(shape);
+      shape.children.forEach(visit);
+    };
+    this.children.forEach(visit);
+    return result;
   }
   find(id: string): Shape {
     const shape = this.all().find(item => item.id === id);
@@ -94,11 +99,15 @@ export class SvgDocument {
   }
   validate(): void {
     const ids = new Set<string>();
-    for (const shape of this.all()) {
+    const visit = (shape: Shape, parent: Shape | null): void => {
+      if (shape.parent !== parent) throw new EditorError(`inconsistent parent: ${shape.id}`);
       if (ids.has(shape.id)) throw new EditorError(`id already exists: ${shape.id}`);
       ids.add(shape.id);
-      shape.validate();
-    }
+      for (const child of shape.children) visit(child, shape);
+      // A third-party container may not delegate its validate() to its children.
+      if (parent) shape.validate();
+    };
+    visit(this.root, null);
   }
   contentKey(): string {
     return JSON.stringify([this.width, this.height, this.all().map(shape => [

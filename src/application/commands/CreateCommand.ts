@@ -19,6 +19,6 @@ export class CreateCommand implements Command {
     document.assertAvailable(id);
     const shape = this.factory.create(type, id, params);
     document.add(shape, parent);
-    return `${type}#${id} created${parent ? ` in g#${parent}` : ''}`;
+    return shape.creationSummary(parent);
   }
 }

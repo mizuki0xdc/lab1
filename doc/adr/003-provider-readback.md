@@ -1,16 +1,34 @@
-# ADR 003：提供器读回、降级与复合图形边界
-状态：成员 A 的通用机制已实现，具体 box 不变量待 B 实现与确认。日期：2026-12-15。
+# ADR 003　复合图形的标识、读回与结构保护
 
-## 决定
-ShapeProvider.create 创建完整子树；read 接收 ShapeRecord 和已读回的 children。读回先按 data-kind 查询已注册 Provider，无匹配则按 SVG 标签选择默认 Provider。普通 g 提供器忽略未识别 data-kind，因而未知复合图形可降级为普通分组。
+A 提供通用创建、读回和校验入口，B 实现复合图形。2026-12-16 更新。成员 B 在人工评审中选择已安装插件时拒绝损坏的框。
 
-新增子树入文档前检查所有节点 ID，既查文档已有 ID，也查子树内部重复。读入先扫描全部显式 ID，重复则整个读入失败，不能靠降级规避。
+## 背景与选项
 
-Shape 提供 kind、getSerializationAttributes、validate、assertChildRemoval、assertUngroup 公开虚方法。B 的复合类须覆盖 clone 保留子类类型；validate 校验必要部件及类型；守卫拒绝必要部件删除/移走及解组；序列化属性返回 data-kind。对缺件/类型错的注册复合图形，建议 Provider.read 明确拒绝整个读入，不生成残缺对象；B 如选择警告降级，需补充 ADR 和测试。
+保存时使用自定义 XML 标签会降低通用 SVG 工具的兼容性。完全抹掉类型信息又会导致读回后丢失领域语义。这里保留标准 `g`，额外写入 `data-kind="box"`。
 
-## 选项与代价
-未识别类型标记降级保留可见结构，但失去领域语义；已安装却结构损坏时拒绝更容易维护不变量。Provider 创建后、读回后及编辑事务提交前均验证，避免错误对象提交。
-现有 Group 是公开结构容器抽象。六种旧图形暂由宿主 CompatibilityShapesPlugin/BuiltinShapeProvider 注册适配；B 可逐步替换为独立 Provider，不需改工厂或编解码器。
+## 创建和操作
+
+- `BoxProvider.create` 通过公开的 `PluginContext.createShape` 创建矩形和文本。以 `n1` 为例，两个直接子部件的 id 是 `n1-rect` 与 `n1-label`。默认填色 `#4a90d9`，文字起点取 `(x + 20, y + h/2 + 5)`，与原题两组示例坐标一致。该模板不根据字体测量自适应排版。
+- `SvgDocument.add` 在挂接前检查新增子树内部以及与全局已有 id 的冲突。任一冲突整条创建失败，不自动改名，以免后续命令引用错误部件。
+- `Box` 继承公开的 `Group`。整体移动、缩放、嵌套和收编沿用组合操作。`clone` 深拷贝并保留具体类型、样式和孩子顺序。两个必要部件须是类型正确、id 唯一的直接子节点，允许其他子节点和嵌套框。
+- `assertUngroup` 拒绝解组。`assertChildRemoval` 阻止删除或摘走必要部件，包括 `addto`、`group` 和现有实现中先摘除再插入的 `front/back`。允许整体移动、改子部件自身的坐标、删除整个框及撤销删除。
+- 每次编辑提交前执行 `validate`。直接按 id 和类型检查部件，避免依赖它们在列表里的固定下标。
+
+## 读回决策
+
+| 情况 | 行为 | 代价 |
+|---|---|---|
+| 已安装且结构完整 | `ShapeFactory.read` 优先匹配 `data-kind`。`BoxProvider.read` 恢复子树、样式和领域行为 | 插件需要维护和测试结构约束 |
+| 未安装 | 回退到 `g` 提供器，保留内容、样式和所有子节点 | 本次会话失去领域属性及结构保护，重新保存普通组会丢掉类型标记 |
+| 已安装但缺件、部件类型错误或标记落在非 `g` 上 | 给出错误并拒绝整次读入。原文档、保存状态和历史保留 | 无法自动修复损坏文件，避免用户在未察觉时丢失复合语义 |
+| 任意重复 id | `SvgCodec.reserveIds` 在读回前拒绝，不能通过降级解决 | 用户需先消除冲突 |
+
+## 类型和内容边界
+
+`ShapeProvider.type` 是注册名，对应 `Shape.kind`。`Shape.type` 是输出用的 SVG 元素名。树和 `show` 保留元素名，标签补充框的语义。`stats` 的叶子分桶及针对目标的编辑反馈使用逻辑类型。`test/stats.test.ts` 中的 diamond 和 triangle 都保存成 polygon，分别计数。
+
+读回时先确定提供者，再调用可选的 `validateContent(record, hasElements)`，使文本节点能够在解析子标签前拒绝嵌套标记。分组拒绝非空白裸文本。内置叶子不接受 `data-kind`，内置图形不允许通过标记互换标签。未知的非空分组标记按未装插件降级，这一点有意区别于 Phase 1 对未知属性的一律拒绝。提供者读回的物理标签和语义类型还须分别与输入标签和注册名相符。
 
 ## 验证
-test/provider.test.ts 使用 ProbeGroup 测试替身，验证公开 API 能支持创建、整树冲突、克隆、读回、降级与结构守卫。它不是生产 box 插件，也不算成员 B 的已完成成果。
+
+[独立测试](../../plugins/shape-box/box.test.ts) 检查替身构造、克隆、乱序部件和错误结构。[集成测试](../../test/box.test.ts) 检查全部 id 冲突、结构守卫、移动缩放、保存读回、无插件降级及读入失败后的重做。[原题会话](../transcript/cli-box.txt) 保存的 [SVG](../../docs/evidence/member-b/flowchart-box.svg) 包含八个图形节点。

@@ -10,12 +10,12 @@ export class SetCommand implements Command {
     this.args.count(3);
     const shape = document.find(this.args.at(0));
     this.apply(document, shape.id, this.args.at(1), this.args.at(2));
-    return `${shape.type}#${shape.id} updated: ${this.args.at(1)}=${JSON.stringify(this.args.at(2))}`;
+    return shape.attributeSummary(this.args.at(1), this.args.at(2), false);
   }
   undoMessage(before: SvgDocument): string {
     const shape = before.find(this.args.at(0));
     const attr = this.args.at(1);
     const value = this.readValue ? this.readValue(before, shape.id, attr) : attr === 'text' ? shape.textContent : shape.getAttributes()[attr];
-    return `${shape.type}#${shape.id} updated: ${attr}=${value === undefined ? '(unset)' : JSON.stringify(value)}`;
+    return shape.attributeSummary(attr, value, true);
   }
 }

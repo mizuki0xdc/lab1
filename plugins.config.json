@@ -1,1 +1,8 @@
-{"plugins":[{"module":"./plugins/command-dir"}]}
+{
+  "plugins": [
+    { "module": "./plugins/command-dir" },
+    { "module": "./plugins/command-stats" },
+    { "module": "./plugins/shape-box" },
+    { "module": "./plugins/tree-modified-star" }
+  ]
+}

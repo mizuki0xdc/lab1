@@ -9,6 +9,7 @@ export abstract class Shape {
     if (!id || /\s/.test(id)) throw new EditorError('id must be nonempty and contain no whitespace');
   }
 
+  /** Physical SVG element name. The provider and CLI identify this shape by kind. */
   abstract readonly type: string;
   abstract initialize(args: readonly string[]): void;
   abstract move(dx: number, dy: number): void;
@@ -25,7 +26,8 @@ export abstract class Shape {
   get isContainer(): boolean { return false; }
   get textContent(): string | undefined { return undefined; }
 
-  attachTo(parent: Shape | null): void { this.owner = parent; }
+  /** Container implementations update membership and the back-reference together. */
+  protected static setParent(child: Shape, parent: Shape | null): void { child.owner = parent; }
   getAttributes(): Readonly<Record<string, string>> { return Object.fromEntries(this.attributes); }
 
   set(name: string, value: string): void {
@@ -53,8 +55,15 @@ export abstract class Shape {
     return ['fill', 'stroke', 'stroke-width'].filter(key => this.attributes.has(key))
       .map(key => `${key}=${this.attributes.get(key)}`).join(' ');
   }
+  creationSummary(parentId?: string): string {
+    return `${this.kind}#${this.id} created${parentId ? ` in g#${parentId}` : ''}`;
+  }
+  attributeSummary(attribute: string, value: string | undefined, _restoring: boolean): string {
+    const displayed = value === undefined ? '(unset)' : JSON.stringify(value);
+    return `${this.kind}#${this.id} updated: ${attribute}=${displayed}`;
+  }
   movementSummary(dx: number, dy: number, backward = false): string {
-    return `${this.type}#${this.id} moved ${backward ? 'back ' : ''}by (${dx},${dy})`;
+    return `${this.kind}#${this.id} moved ${backward ? 'back ' : ''}by (${dx},${dy})`;
   }
 
   protected copyTo(target: Shape): void {

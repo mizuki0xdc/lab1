@@ -6,6 +6,43 @@ import {join,resolve,sep,basename} from 'node:path';
 import {createHost} from '../src/host/bootstrap.js';
 import {PluginLoader} from '../src/host/PluginLoader.js';
 
+test('package names resolve from the config directory with import, dual and require-only exports', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'svg package-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const errors: string[] = [];
+  const report = (message: string) => errors.push(message);
+  const { registry, editor } = await createHost({ report });
+  const packages = [
+    ['only', { import: './module.mjs' }],
+    ['dual', { import: './module.mjs', require: './legacy.cjs' }],
+    ['legacy', { require: './legacy.cjs' }],
+    ['broken', { import: './module.mjs' }],
+  ] as const;
+  for (const [name, exports] of packages) {
+    const folder = join(dir, 'node_modules', '@sample', name);
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, 'package.json'), JSON.stringify({
+      name: '@sample/' + name, exports, contributes: { commands: [name] },
+    }));
+    const plugin = (value: string) => `({activate(c) { c.registerCommand('${name}', {
+      name: '${name}', syntax: '${name}', mode: 'query', requiresDocument: false, execute() { return '${value}' }
+    }) }})`;
+    await writeFile(join(folder, 'module.mjs'), name === 'broken'
+      ? "import './missing-transitive.mjs';" : 'export default ' + plugin('esm'));
+    await writeFile(join(folder, 'legacy.cjs'), 'module.exports = ' + plugin('cjs'));
+  }
+  const config = join(dir, 'config.json');
+  const plugins = ['absent', 'broken', 'only', 'dual', 'legacy'].map(name => ({ module: '@sample/' + name }));
+  await writeFile(config, '\ufeff' + JSON.stringify({ plugins }));
+  await new PluginLoader(registry, report).loadConfig(config);
+  assert.equal(errors.length, 2);
+  assert.equal(errors[0], 'error: plugin not found: @sample/absent');
+  assert.match(errors[1]!, /^error: plugin failed to activate: @sample\/broken .*missing-transitive/);
+  assert.equal(await editor.execute(['only']), 'esm');
+  assert.equal(await editor.execute(['dual']), 'esm');
+  assert.equal(await editor.execute(['legacy']), 'cjs');
+});
+
 test('loader diagnoses all failures, rolls back registrations, skips disabled and continues',async()=>{
   const directory=await mkdtemp(join(tmpdir(),'svg-loader-'));
   try {

@@ -11,6 +11,24 @@ class TestPlugin implements Plugin {
   activate(context:PluginContext):void {this.activatePlugin(context);}
 }
 const query=(name:string)=>new BuiltinCommand(name,name,'query',false,()=>name);
+test('invalid manifest values and prototype keys are rejected without publishing registrations', async () => {
+  const errors: string[] = [];
+  const registry = new ExtensionRegistry(message => errors.push(message));
+  for (const invalid of [null, undefined, { name: 1 }, { name: '  ' }]) {
+    assert.equal(await registry.activate(new TestPlugin(() => {}), invalid as unknown as PluginManifest), false);
+    assert.match(errors.at(-1)!, /^error: plugin failed to activate:/);
+  }
+  for (const contributes of [null, [], false, { attributes: null }, { toString: [] }, { constructor: [] },
+    JSON.parse('{"__proto__":[]}'), { commands: ['partial'], extra: [] }]) {
+    const plugin = new TestPlugin(c => {
+      if (contributes?.commands) c.registerCommand('partial', query('partial'));
+    });
+    assert.equal(await registry.activate(plugin, { name: 'invalid', contributes }), false);
+    assert.match(errors.at(-1)!, /plugin manifest mismatch: invalid/);
+    assert.equal(registry.getCommand('partial'), undefined);
+  }
+  assert.equal(await registry.activate(new TestPlugin(() => {}), { name: 'valid' }), true);
+});
 test('activation validates manifests and atomically rolls back every category',async()=>{
   const errors:string[]=[],registry=new ExtensionRegistry(message=>errors.push(message));
   assert.equal(await registry.activate(new TestPlugin(ctx=>ctx.registerCommand('good',query('good'))),{name:'ok',contributes:{commands:['good']}}),true);

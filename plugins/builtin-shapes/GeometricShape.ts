@@ -1,5 +1,4 @@
-import { EditorError } from '../EditorError.js';
-import { Shape } from './Shape.js';
+import { EditorError, Shape } from '../../src/public.js';
 
 export abstract class GeometricShape extends Shape {
   protected abstract readonly geometry: readonly string[];

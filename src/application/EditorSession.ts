@@ -5,6 +5,11 @@ export class EditorSession {
   private current: SvgDocument | undefined;
   private defaultSavePath: string | undefined;
   get path(): string | undefined { return this.defaultSavePath; }
+  checkpoint() { return { current: this.current, path: this.defaultSavePath }; }
+  rollback(snapshot: ReturnType<EditorSession['checkpoint']>): void {
+    this.current = snapshot.current;
+    this.defaultSavePath = snapshot.path;
+  }
   document(): SvgDocument {
     if (!this.current) throw new EditorError("no document. use 'init' or 'read' first");
     return this.current;
